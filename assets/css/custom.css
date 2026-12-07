@@ -301,6 +301,232 @@
     margin-bottom: 0.4rem;
 }
 
+/* --- Buttons (homepage feature, connect block) ------------------------- */
+.button,
+.post-content a.button {
+    display: inline-block;
+    padding: 1rem 1.8rem;
+    border: 1px solid #5ba4e5;
+    border-radius: 3px;
+    background: #5ba4e5;
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.03rem;
+    line-height: 1.4em;
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.button:hover,
+.post-content a.button:hover {
+    background: #3d8fd8;
+    border-color: #3d8fd8;
+    color: #fff;
+}
+
+.button-quiet,
+.post-content a.button-quiet {
+    background: #fff;
+    border-color: #dfe6ea;
+    color: #3A4145;
+}
+
+.button-quiet:hover,
+.post-content a.button-quiet:hover {
+    background: #F7FAFB;
+    border-color: #9EABB3;
+    color: #111;
+}
+
+/* --- Homepage feature: the live dashboard ------------------------------- */
+.feature {
+    max-width: 1100px;
+    margin: 0 auto 7rem auto;
+    padding: 3.2rem 4vw;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 4rem;
+    align-items: center;
+    background: #F7FAFB;
+    border-top: 1px solid #EBF2F6;
+    border-bottom: 1px solid #EBF2F6;
+}
+
+.feature-kicker {
+    margin: 0 0 1rem 0;
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.15rem;
+    text-transform: uppercase;
+    color: #9EABB3;
+}
+
+.feature-title {
+    margin: 0 0 1.6rem 0;
+    font-size: 3rem;
+    line-height: 1.2em;
+    letter-spacing: -0.5px;
+}
+
+.feature-title a { color: #2E2E2E; text-decoration: none; }
+.feature-title a:hover { color: #5ba4e5; }
+
+.feature-text p {
+    font-size: 1.7rem;
+    line-height: 1.65em;
+    color: #3A4145;
+}
+
+.feature-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem; }
+
+.feature-text .feature-note {
+    margin: 0;
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.5em;
+    color: #9EABB3;
+}
+
+.feature-media { margin: 0; }
+
+.feature-media video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 3px;
+    background: #000;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+
+.feature-media figcaption {
+    margin-top: 1rem;
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.3rem;
+    line-height: 1.5em;
+    color: #9EABB3;
+}
+
+/* --- Get in touch ------------------------------------------------------- */
+.connect {
+    max-width: 710px;
+    margin: 0 auto 6rem auto;
+}
+
+.content > .connect { width: 80%; }
+
+.connect-intro {
+    font-size: 1.8rem;
+    line-height: 1.65em;
+    color: #3A4145;
+}
+
+.connect-links,
+.post-content .connect-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0 0 3rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.connect-links li,
+.post-content .connect-links li { margin: 0; padding: 0; border: 0; }
+
+/* --- Lab strip on the homepage ------------------------------------------ */
+.affiliations {
+    max-width: 710px;
+    width: 80%;
+    margin: 0 auto 6rem auto;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.4rem 4rem;
+}
+
+.affiliations a {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    font-family: "Open Sans", sans-serif;
+    font-size: 1.35rem;
+    line-height: 1.45em;
+    color: #7d8993;
+    text-decoration: none;
+}
+
+.affiliations strong { color: #2E2E2E; font-size: 1.5rem; }
+.affiliations a:hover strong { color: #5ba4e5; }
+.affiliations img { display: block; height: 50px; width: auto; }
+
+/* --- QR code on the Contact page --------------------------------------- */
+.post-content figure.qr-card {
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+    margin: 0 0 4rem 0;
+    padding: 2rem;
+    border: 1px solid #EBF2F6;
+    border-radius: 4px;
+    background: #F7FAFB;
+}
+
+/* Fixed size: Casper widens .post-content img to calc(100% + 32px) under 900px
+   and centres it with position/left/transform, which fights the flex layout. */
+.post-content .qr-card img {
+    flex: 0 0 auto;
+    width: 168px;
+    min-width: 0;
+    max-width: 168px;
+    height: 168px;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    background: #fff;
+    /* Undo Casper's left:50% + translate centring trick; flex centres it. */
+    position: static;
+    left: auto;
+    transform: none;
+}
+
+.post-content .qr-card figcaption {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.6em;
+    text-align: left;
+    color: #5b6b73;
+}
+
+.qr-card strong { color: #2E2E2E; }
+.qr-downloads { display: block; margin-top: 0.8rem; }
+
+/* --- Text share links (LinkedIn, email) next to Casper's icon ones ------ */
+.post-footer .share a.share-text {
+    font-family: "Open Sans", sans-serif;
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1;
+}
+
+.post-footer .share a.share-text:hover { color: #0a66c2; }
+
+/* Four links need to fit Casper's fixed 140px share column. */
+.post-footer .share a { margin-right: 1.2rem; }
+
+/* --- Footer: let the link row wrap instead of overflowing ---------------- */
+.site-footer .poweredby { line-height: 2em; }
+
+/* --- Stack the feature on tablets and down ------------------------------ */
+@media only screen and (max-width: 900px) {
+    .feature { grid-template-columns: 1fr; gap: 2.4rem; padding: 3.2rem 6vw; }
+    .feature-title { font-size: 2.6rem; }
+}
+
 /* --- Small screens ------------------------------------------------------- */
 @media only screen and (max-width: 500px) {
     .card-grid { padding: 0 5vw; gap: 2.4rem; }
@@ -309,4 +535,9 @@
     .facts-list .k { flex: none; }
     .post-subtitle { font-size: 1.7rem; }
     .figure-wide { width: auto; left: auto; transform: none; }
+    .connect, .content > .connect, .affiliations { width: 90%; }
+    .connect-intro, .feature-text p { font-size: 1.6rem; }
+    .copyright, .poweredby { float: none; width: auto; text-align: center; }
+    .post-content figure.qr-card { flex-direction: column; text-align: center; }
+    .post-content .qr-card figcaption { text-align: center; }
 }

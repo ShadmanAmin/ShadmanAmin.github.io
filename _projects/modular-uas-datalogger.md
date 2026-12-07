@@ -1,8 +1,8 @@
 ---
-title: A Modular UAS Datalogger
-subtitle: Custom airborne instrumentation for atmospheric boundary layer profiling — wind, radiation, temperature, humidity and imagery on one payload.
+title: A Modular Drone Datalogger
+subtitle: A swappable sensor package that rides on a drone and measures wind, sunlight and heat, temperature, humidity and images in the air above the trees.
 year: 2025
-status: In use
+status: Testing version in use
 featured: true
 cover: /assets/img/covers/droneflying1.jpg
 thumb: /assets/img/cards/thermalcameradronefitting1.jpg
@@ -10,35 +10,37 @@ role: Hardware design, firmware, debugging
 stack: [KiCAD, ZephyrRTOS, MicroPython, DJI M600 Pro]
 ---
 
-Profiling the atmospheric boundary layer above a canopy requires measuring
-several things at once, from a moving platform, with enough time resolution to
-be useful. No off-the-shelf payload did what I needed, so this one is modular
-by design: sensor boards can be swapped depending on the flight.
+To profile the lowest layer of the atmosphere above a canopy (the boundary
+layer), meaning how the air changes as you go up, you have to measure several
+things at once, from something that's moving, often enough to be useful.
+Nothing off the shelf did what I needed, so this one is modular by design:
+sensor boards can be swapped in and out depending on the flight.
 
-Current channels are wind speed and direction, shortwave and longwave
-radiation, thermal and multispectral imagery, air temperature and relative
-humidity.
+Right now it records wind speed and direction, incoming sunlight and heat
+(shortwave and longwave radiation), thermal and multispectral images, air
+temperature and relative humidity.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/thermalcameragimbalfitting.jpg' | relative_url }}" alt="Fitting a thermal camera to a drone gimbal" loading="lazy">
-  <figcaption>Fitting the thermal camera to the gimbal — a surprisingly large fraction of the project.</figcaption>
+  <figcaption>Fitting the thermal camera to the gimbal (the drone's stabilising mount), a surprisingly large fraction of the project.</figcaption>
 </figure>
 
 ## The debugging story
 
-Two problems dominated development, both on the temperature and relative
-humidity breakout board.
+Two problems ate most of the development time, both on the breakout board
+(a small circuit board) that carries the temperature and humidity sensor.
 
-The first was **variable gain offsets**: readings that were internally
-consistent but drifted against reference in a way that depended on the
-amplification stage rather than the sensor. The second was **voltage ripple**
-riding on the supply rail, which showed up as noise that looked convincingly
-like real atmospheric structure — the most dangerous kind of artefact, because
-you can publish it.
+The first was **variable gain offsets**: readings that agreed with each other
+but drifted away from a reference instrument, and the drift came from the part
+of the circuit that amplifies the signal, not from the sensor itself. The second
+was **voltage ripple**, a small wobble riding on the power supply, which showed
+up as noise that looked convincingly like real structure in the atmosphere.
+That's the most dangerous kind of error, because you can publish it.
 
-Both were solved on the bench with a scope before they ever reached a flight
-dataset, and I am still working to complete the finished product. We need to make sure we 
-reach every single tolerance threshold before using this data for analysis.
+Both got solved on the bench with an oscilloscope before they ever reached a
+flight dataset. A testing version is flying now, but I'm still working on the
+final one. It has to meet every single tolerance threshold before we use its
+data for analysis.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/pcbtroubleshooting.jpg' | relative_url }}" alt="Troubleshooting a custom PCB on the bench" loading="lazy">

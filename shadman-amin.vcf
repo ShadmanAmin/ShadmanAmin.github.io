@@ -1,0 +1,24 @@
+---
+# "Save my contact" card. Rendered from _config.yml so it never drifts.
+# layout: null overrides the catch-all `layout: page` default.
+layout: null
+permalink: /shadman-amin.vcf
+sitemap: false
+---
+BEGIN:VCARD
+VERSION:3.0
+N:Amin;Md Shadman;;;
+FN:{{ site.author }}
+TITLE:{{ site.job_title }}
+ORG:University of California\, Santa Barbara;Department of Geography
+EMAIL;TYPE=INTERNET,WORK:{{ site.email }}
+TEL;TYPE=CELL,VOICE:{{ site.phone }}
+URL;TYPE=Website:{{ '/' | absolute_url }}
+URL;TYPE=LinkedIn:{{ site.social.linkedin }}
+URL;TYPE=GitHub:{{ site.social.github }}
+URL;TYPE=Lab:{{ site.lab_url }}
+X-SOCIALPROFILE;TYPE=linkedin:{{ site.social.linkedin }}
+X-SOCIALPROFILE;TYPE=github:{{ site.social.github }}
+ADR;TYPE=WORK:;;Ellison Hall\, UC Santa Barbara;Santa Barbara;CA;93106;USA
+NOTE:Ecohydrology\, remote sensing and field sensors. {{ site.lab }}\, UCSB.
+END:VCARD

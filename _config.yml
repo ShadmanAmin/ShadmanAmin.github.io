@@ -2,10 +2,16 @@
 name: Md Shadman Amin
 title: Md Shadman Amin
 description: >-
-  Ecohydrology, remote sensing, and environmental physics — building the sensors
-  first, then arguing with the data they send back.
+  How trees use water, measured from the ground and from the air. I build the
+  sensors first, then argue with the data they send back.
 author: Md Shadman Amin
+# Short line used in <title> and link previews on the homepage.
+tagline: PhD student in Geography at UC Santa Barbara
+job_title: PhD Student, Geography
 email: mdshadman_amin@ucsb.edu
+# Phone: `phone` is the dialable form (tel: links, vCard), `phone_display` is shown.
+phone: "+12073130633"
+phone_display: (207) 313-0633
 
 # For a GitHub user site (ShadmanAmin.github.io) leave baseurl empty.
 # For a project repo set: baseurl: "/personal_website"
@@ -21,8 +27,15 @@ social:
   email: mdshadman_amin@ucsb.edu
 
 affiliation: Department of Geography, UC Santa Barbara
+institution: University of California, Santa Barbara
 lab: Caylor (WAVEs) Lab
+lab_url: https://www.waveslab.org/
+second_lab: Trugman (GROVE) Lab
+second_lab_url: https://trugmanlab.geog.ucsb.edu/
 location: Santa Barbara, California
+
+# The live field-site dashboard, highlighted on the homepage.
+dashboard_url: https://weather-dashboard-48ei.onrender.com/
 
 # --- Navigation ------------------------------------------------------------
 nav:

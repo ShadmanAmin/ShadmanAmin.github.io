@@ -1,0 +1,19 @@
+{%- comment -%}
+  "Get in touch" block. Used on the homepage and the Contact page.
+  Params: intro — set to "false" to drop the lead paragraph.
+{%- endcomment -%}
+<div class="connect">
+  {%- unless include.intro == "false" %}
+  <p class="connect-intro">
+    Happy to talk about field sensors and radio networks, drone surveys,
+    oak woodlands and drought, wrangling a computing cluster, or what grad
+    school in ecohydrology is actually like. Email is the surest way to reach me.
+  </p>
+  {%- endunless %}
+  <ul class="connect-links">
+    <li><a class="button" href="mailto:{{ site.email }}">Email me</a></li>
+    <li><a class="button button-quiet" href="{{ site.social.linkedin }}" rel="me noopener">LinkedIn</a></li>
+    <li><a class="button button-quiet" href="{{ site.social.github }}" rel="me noopener">GitHub</a></li>
+    <li><a class="button button-quiet" href="{{ '/shadman-amin.vcf' | relative_url }}" download>Save my contact</a></li>
+  </ul>
+</div>

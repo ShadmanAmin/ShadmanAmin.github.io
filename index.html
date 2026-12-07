@@ -2,34 +2,72 @@
 layout: default
 class: 'home-template'
 title: Home
+description: >-
+  Md Shadman Amin is a PhD student in Geography at UC Santa Barbara (WAVEs Lab).
+  He studies how oak trees get through drought, and builds the sensors, drone
+  instruments and live field dashboard he uses to keep track of it.
 cover: /assets/img/covers/landscapeview3.jpg
 ---
 {% include site-header.html cover=page.cover big=true scroll=true
    title="Md Shadman Amin"
-   subtitle="Ecohydrology · Remote sensing · Environmental physics. I like to hug trees, build sensors, and look at computer screens" %}
+   subtitle="Ecohydrology · Remote sensing · Environmental physics. I like to hug trees, build sensors, and look at computer screens." %}
 
 <main id="content" class="content" role="main">
 
   <p class="section-lead">
-    I am a PhD candidate in the Department of Geography at UC Santa Barbara,
+    I'm a PhD student in the Department of Geography at UC Santa Barbara,
     working under Kelly Caylor and Anna Trugman. My
     dissertation asks a very simple question: how do trees
-    survive a drought? Answering it has meant hauling LiDAR, thermal cameras,
-    sapflow probes and a small solar-powered telemetry network out to the
-    Dangermond Preserve — and then persuading all of it to keep reporting
-    while the local wildlife chews through the cabling.
+    survive a drought? Answering it has meant hauling a laser scanner (LiDAR),
+    heat-sensing cameras, probes that track the water moving through each tree,
+    and a small solar-powered radio network out to the Dangermond Preserve.
+    Then I have to persuade all of it to keep reporting while the local
+    wildlife chews through the cables.
   </p>
 
   <p class="section-more">
     <a href="{{ '/about/' | relative_url }}">More about me &rarr;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="#connect">Get in touch &rarr;</a>
   </p>
+
+  {%- comment -%} Featured build: the live field dashboard. {%- endcomment %}
+  <section class="feature" aria-labelledby="feature-title">
+    <div class="feature-text">
+      <p class="feature-kicker">What I'm building right now</p>
+      <h2 class="feature-title" id="feature-title">
+        <a href="{{ site.dashboard_url }}" rel="noopener">A live dashboard for my field site</a>
+      </h2>
+      <p>
+        There's no cell signal at the Dangermond Preserve, so the weather
+        stations and tree sensors on my study slope send their readings home
+        over long-range radio (LoRa) and Starlink. This dashboard is where those
+        readings show up, as they come in. I wrote both halves of it (the server
+        that collects the data and the web page that shows it), and I'm still
+        adding to it.
+      </p>
+      <p class="feature-actions">
+        <a class="button" href="{{ site.dashboard_url }}" rel="noopener">Open the live dashboard</a>
+        <a class="button button-quiet" href="{{ '/projects/dangermond-digital-twin/' | relative_url }}">How it works</a>
+      </p>
+      <p class="feature-note">It runs on a free server that naps when nobody's looking, so the first load can take about 30 seconds.</p>
+    </div>
+    <figure class="feature-media">
+      <video controls preload="none" playsinline
+             poster="{{ '/assets/video/dangermond-aerial-view-poster.jpg' | relative_url }}">
+        <source src="{{ '/assets/video/dangermond-aerial-view.mp4' | relative_url }}" type="video/mp4">
+        Your browser does not support embedded video.
+      </video>
+      <figcaption>A drone flight that takes off from one of the weather stations feeding the dashboard, then heads up over the oaks toward the Pacific.</figcaption>
+    </figure>
+  </section>
 
   <h3 class="section-title">Research</h3>
   {%- assign featured_research = site.research | where: "featured", true | sort: "year" | reverse -%}
   {%- if featured_research.size == 0 %}{% assign featured_research = site.research %}{% endif -%}
   {% include card-grid.html items=featured_research %}
 
-  <h3 class="section-title">Things I have built</h3>
+  <h3 class="section-title">Things I've built</h3>
   {%- assign featured_projects = site.projects | where: "featured", true | sort: "year" | reverse -%}
   {%- if featured_projects.size == 0 %}{% assign featured_projects = site.projects %}{% endif -%}
   {% include card-grid.html items=featured_projects %}
@@ -51,5 +89,24 @@ cover: /assets/img/covers/landscapeview3.jpg
   </article>
   {%- endfor %}
   {% endif -%}
+
+  <h3 class="section-title" id="connect">Get in touch</h3>
+  {% include connect.html %}
+
+  <h3 class="section-title">Where I work</h3>
+  <ul class="affiliations">
+    <li>
+      <a href="{{ site.lab_url }}" rel="noopener">
+        <img src="{{ '/assets/img/waves_logo.png' | relative_url }}" alt="" width="56" height="50" loading="lazy">
+        <span><strong>WAVEs Lab</strong><br>Kelly Caylor, UC Santa Barbara</span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ site.second_lab_url }}" rel="noopener">
+        <img src="{{ '/assets/img/grovelab_logo.png' | relative_url }}" alt="" width="58" height="50" loading="lazy">
+        <span><strong>GROVE Lab</strong><br>Anna Trugman, UC Santa Barbara</span>
+      </a>
+    </li>
+  </ul>
 
 </main>

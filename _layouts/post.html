@@ -36,6 +36,9 @@ class: 'post-template'
            onclick="window.open(this.href, 'facebook-share','width=580,height=296');return false;">
           <span class="hidden">Facebook</span>
         </a>
+        <a class="share-text" aria-label="Share on LinkedIn" href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | uri_escape }}"
+           onclick="window.open(this.href, 'linkedin-share','width=600,height=560');return false;">in</a>
+        <a class="share-text" aria-label="Share by email" href="mailto:?subject={{ page.title | uri_escape }}&amp;body={{ page.url | absolute_url | uri_escape }}">@</a>
       </section>
     </footer>
 
