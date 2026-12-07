@@ -1,12 +1,12 @@
 ---
 title: About
 subtitle: Ecohydrologist, reluctant electrical engineer, enthusiastic drone pilot.
-description: Md Shadman Amin is a PhD candidate in Geography at UC Santa Barbara, studying how coast live oak woodlands survive drought.
+description: Md Shadman Amin is a PhD student in Geography at UC Santa Barbara, studying how coast live oak woodlands survive drought.
 cover: /assets/img/covers/fieldwork1.jpg
 permalink: /about/
 ---
 
-I'm a PhD candidate in the Department of Geography at UC Santa Barbara, in the
+I'm a PhD student in the Department of Geography at UC Santa Barbara, in the
 [Caylor (WAVEs) Lab]({{ site.lab_url }}) and [Vegetation Dynamics (GROVE) Lab]({{ site.second_lab_url }}), co-advised by Kelly Caylor and Anna Trugman. My dissertation is about how coast live oak
 (*Quercus agrifolia*) woodlands survive drought, and more and more about what
 it takes to measure that properly, one tree at a time.
@@ -42,7 +42,7 @@ Colby is where I realized I like spending time around circuits and computers. Fo
 Ecosystems Lab pointing a ground-based laser scanner at invasive Norway maple in
 Maine forests, and wrote the lab's how-to guide for using the scanner in the field
 along the way. Before that there were green frogs and the bacteria living on their skin, on
-the Allen Islands, and a semester in Copenhagen chasing urban bats around the
+the Allen Islands, and a year in Copenhagen chasing urban bats around the
 Round Tower with ultrasonic sensors. A somewhat scattered CV, in retrospect,
 but every one of those projects was really about the same thing: getting a
 sensor to tell you something true about a living system.

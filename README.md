@@ -38,3 +38,13 @@ field the layouts understand. Useful ones:
 4. Reference the **output**, e.g. `/assets/img/cards/my-photo.jpg`.
 
 Originals in `_media_src/` are never published — only the resized derivatives.
+
+## QR code
+
+`assets/img/qr/site-qr.{svg,png}` point at the site (shown on the Contact page;
+use the SVG for print). If the URL changes, update `URL` in the script and run:
+
+```sh
+pip install segno
+python tools/make-qr.py
+```

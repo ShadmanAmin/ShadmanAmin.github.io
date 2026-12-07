@@ -12,6 +12,7 @@ FN:{{ site.author }}
 TITLE:{{ site.job_title }}
 ORG:University of California\, Santa Barbara;Department of Geography
 EMAIL;TYPE=INTERNET,WORK:{{ site.email }}
+TEL;TYPE=CELL,VOICE:{{ site.phone }}
 URL;TYPE=Website:{{ '/' | absolute_url }}
 URL;TYPE=LinkedIn:{{ site.social.linkedin }}
 URL;TYPE=GitHub:{{ site.social.github }}

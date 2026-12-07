@@ -464,6 +464,47 @@
 .affiliations a:hover strong { color: #5ba4e5; }
 .affiliations img { display: block; height: 50px; width: auto; }
 
+/* --- QR code on the Contact page --------------------------------------- */
+.post-content figure.qr-card {
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+    margin: 0 0 4rem 0;
+    padding: 2rem;
+    border: 1px solid #EBF2F6;
+    border-radius: 4px;
+    background: #F7FAFB;
+}
+
+/* Fixed size: Casper widens .post-content img to calc(100% + 32px) under 900px
+   and centres it with position/left/transform, which fights the flex layout. */
+.post-content .qr-card img {
+    flex: 0 0 auto;
+    width: 168px;
+    min-width: 0;
+    max-width: 168px;
+    height: 168px;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    background: #fff;
+    /* Undo Casper's left:50% + translate centring trick; flex centres it. */
+    position: static;
+    left: auto;
+    transform: none;
+}
+
+.post-content .qr-card figcaption {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.6em;
+    text-align: left;
+    color: #5b6b73;
+}
+
+.qr-card strong { color: #2E2E2E; }
+.qr-downloads { display: block; margin-top: 0.8rem; }
+
 /* --- Text share links (LinkedIn, email) next to Casper's icon ones ------ */
 .post-footer .share a.share-text {
     font-family: "Open Sans", sans-serif;
@@ -497,4 +538,6 @@
     .connect, .content > .connect, .affiliations { width: 90%; }
     .connect-intro, .feature-text p { font-size: 1.6rem; }
     .copyright, .poweredby { float: none; width: auto; text-align: center; }
+    .post-content figure.qr-card { flex-direction: column; text-align: center; }
+    .post-content .qr-card figcaption { text-align: center; }
 }

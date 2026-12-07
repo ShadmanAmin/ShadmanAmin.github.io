@@ -6,9 +6,12 @@ description: >-
   sensors first, then argue with the data they send back.
 author: Md Shadman Amin
 # Short line used in <title> and link previews on the homepage.
-tagline: PhD candidate in Geography at UC Santa Barbara
-job_title: PhD Candidate, Geography
+tagline: PhD student in Geography at UC Santa Barbara
+job_title: PhD Student, Geography
 email: mdshadman_amin@ucsb.edu
+# Phone: `phone` is the dialable form (tel: links, vCard), `phone_display` is shown.
+phone: "+12073130633"
+phone_display: (207) 313-0633
 
 # For a GitHub user site (ShadmanAmin.github.io) leave baseurl empty.
 # For a project repo set: baseurl: "/personal_website"
@@ -91,5 +94,3 @@ exclude:
   - CLAUDE.md
   - README.md
   - vendor/
-  # Source notes for writing the site (includes a phone number), not a page.
-  - assets/Shadman_Amin_Bio.md

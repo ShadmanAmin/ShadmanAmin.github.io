@@ -20,6 +20,10 @@ getting here and I'm happy to pass some of it on.
     <a href="mailto:{{ site.email }}">{{ site.email }}</a>
   </li>
   <li>
+    <span class="k">Phone</span>
+    <a href="tel:{{ site.phone }}">{{ site.phone_display }}</a>
+  </li>
+  <li>
     <span class="k">GitHub</span>
     <a href="{{ site.social.github }}" rel="me noopener">github.com/ShadmanAmin</a>
   </li>
@@ -41,6 +45,19 @@ getting here and I'm happy to pass some of it on.
     <a href="{{ '/shadman-amin.vcf' | relative_url }}" download>Download my contact card (.vcf)</a>
   </li>
 </ul>
+
+<figure class="qr-card">
+  <img src="{{ '/assets/img/qr/site-qr.svg' | relative_url }}" width="168" height="168"
+       alt="QR code that opens shadmanamin.github.io">
+  <figcaption>
+    <strong>Scan to open this site.</strong> I put it on posters, slides and name
+    badges so people can find me later.
+    <span class="qr-downloads">
+      Download: <a href="{{ '/assets/img/qr/site-qr.svg' | relative_url }}" download>SVG (for print)</a>
+      &middot; <a href="{{ '/assets/img/qr/site-qr.png' | relative_url }}" download>PNG (for slides)</a>
+    </span>
+  </figcaption>
+</figure>
 
 ## A note on timing
 

@@ -2,7 +2,7 @@
 title: A Modular Drone Datalogger
 subtitle: A swappable sensor package that rides on a drone and measures wind, sunlight and heat, temperature, humidity and images in the air above the trees.
 year: 2025
-status: In use
+status: Testing version in use
 featured: true
 cover: /assets/img/covers/droneflying1.jpg
 thumb: /assets/img/cards/thermalcameradronefitting1.jpg
@@ -38,8 +38,9 @@ up as noise that looked convincingly like real structure in the atmosphere.
 That's the most dangerous kind of error, because you can publish it.
 
 Both got solved on the bench with an oscilloscope before they ever reached a
-flight dataset, and I'm still working on the finished product. It has to meet
-every single tolerance threshold before we use its data for analysis.
+flight dataset. A testing version is flying now, but I'm still working on the
+final one. It has to meet every single tolerance threshold before we use its
+data for analysis.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/pcbtroubleshooting.jpg' | relative_url }}" alt="Troubleshooting a custom PCB on the bench" loading="lazy">

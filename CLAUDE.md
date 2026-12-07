@@ -15,6 +15,9 @@ pixi run build    # bundle exec jekyll build — output to _site/
 pixi run media    # regenerate images/video from _media_src/ (see below)
 ```
 
+`tools/make-qr.py` regenerates `assets/img/qr/` (needs `pip install segno`,
+not part of the pixi env). Only rerun it if the site URL changes.
+
 No test suite, no linter. A clean `jekyll build` is the check. When touching
 layouts or asset paths, verify nothing broke by confirming every local
 reference in the built site still resolves — a Ruby one-liner over
