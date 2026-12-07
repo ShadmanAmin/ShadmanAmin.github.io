@@ -1,6 +1,6 @@
 ---
 title: Bats, Frogs and Other Early Fieldwork
-subtitle: Undergraduate projects that had little in common except a sensor, a field site, and a question about a living system.
+subtitle: Undergrad projects on bats, frogs and forests, with little in common except a sensor, a field site and a question about something alive.
 year: 2022
 status: Completed
 cover: /assets/img/covers/catchingfrogs.jpg
@@ -9,48 +9,51 @@ role: Undergraduate researcher
 stack: [Anabat Insight, Raven Pro, R]
 ---
 
-Before ecohydrology there were projects that, on paper, look like a
-wandering CV. But they taught me most of what I know about deploying
-sensors in places that were not designed for them.
+Before ecohydrology there was a string of projects that, on paper, look like a
+wandering CV. But they taught me most of what I know about putting
+sensors in places that weren't designed for them.
 
-## Aboveground carbon pools in the forests of Maine
+## Counting the carbon in Maine's forests
 
-My last rodeo in college was working with Dr. Justin Becknell on estimating the changes in
-aboveground biomass in the upland forests of Maine. Initially the work consisted of forest surveys,
-days of backbreaking hiking and counting trees and measuring different parameters. But once he was
-convinced that I am not a total idiot, he trusted me with the brand new terrestrial LiDAR that he
-had bought and let me play around with it for all of my senior year. I came out of that project with
-a complete field and lab protocol for the Riegl VZ-400 terrestrial lidar, and having the privilege
-of meeting two incredibly promising sophomores.
+My last rodeo in college was working with Dr. Justin Becknell on estimating how the amount of
+wood and leaves above the ground (aboveground biomass) was changing in the upland forests of Maine.
+At first the work was forest surveys: days of backbreaking hiking, counting trees and measuring
+everything we could. But once he was convinced I wasn't a total idiot, he trusted me with the brand
+new ground-based laser scanner (a terrestrial LiDAR) he had bought, and let me play around with it
+for all of my senior year. I came out of that project with a complete how-to for the Riegl VZ-400
+scanner, covering both the field and the lab, and with the privilege of having met two incredibly
+promising sophomores.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/lidar_poster.jpeg' | relative_url }}" alt="LiDAR poster" loading="lazy">
-  <figcaption>Presenting our *work* at the summer symposium</figcaption>
+  <figcaption>Presenting our <em>work</em> at the summer symposium.</figcaption>
 </figure>
 
 ## Green frogs on the Allen Islands
 
-With Dr. Catherine Bevier at Colby, I spent a summer in Central
-Maine, including the Allen Islands studying the sub-lethal effects of *Batrachochytrium dendrobatidis*
-infection on the skin microbiome, morphology and behaviour of the northern
-green frog (*Lithobates clamitans*). The work ran from field capture through
-partial protein purification, bacterial isolation, cell-free supernatant and
-agar challenge assays, and fungal growth analysis — a full trip from the pond
-to the bench and back.
+With Dr. Catherine Bevier at Colby, I spent a summer in central
+Maine, including the Allen Islands, studying what a skin fungus (*Batrachochytrium dendrobatidis*)
+does to northern green frogs (*Lithobates clamitans*) when the infection doesn't kill them:
+how it changes the bacteria living on their skin, their bodies and their behaviour. The work
+ran from catching frogs in the field to a long list of lab work: partial protein purification,
+growing bacteria from the frogs' skin, challenge tests that pit those bacteria against the fungus
+(cell-free supernatant and agar challenge assays, for the specialists) and fungal growth analysis.
+A full trip from the pond to the lab bench and back.
 
 <figure class="figure-wide">
-  <img src="{{ '/assets/img/cards/lclamitanscolby.jpeg' | relative_url }}" alt="The northern green froad, in the comfort of my hand" loading="lazy">
+  <img src="{{ '/assets/img/cards/lclamitanscolby.jpeg' | relative_url }}" alt="The northern green frog, in the comfort of my hand" loading="lazy">
   <figcaption>This was the first time in my life I realized frogs are also cute.</figcaption>
 </figure>
 
 ## Urban bats in Copenhagen
 
 At DIS Copenhagen and Københavns Universitet, working with Inger Kærgaard, I
-ran field research across six sites of varying anthropogenic disturbance —
-including the Round Tower — deploying ultrasonic bat detectors and analysing
-the recordings in Anabat Insight to study urban feeding and migration
-behaviour. Bats are excellent teachers of the principle that your sampling
-design is only as good as your assumptions about when the animal shows up.
+ran fieldwork at six sites with different amounts of human disturbance, the
+Round Tower among them. I set out ultrasonic bat detectors (microphones for
+sounds too high-pitched for us to hear) and analysed the recordings in Anabat
+Insight to see how bats feed and migrate in the city. Bats are excellent
+teachers of the principle that your sampling plan is only as good as your
+guess about when the animal shows up.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/month_feeding_activity_boxplot.png' | relative_url }}" alt="Some results to think about" loading="lazy">

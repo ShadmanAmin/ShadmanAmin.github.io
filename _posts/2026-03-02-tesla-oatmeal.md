@@ -1,5 +1,5 @@
 ---
-title: "My all time favorite article"
+title: "My all-time favorite article"
 description: Nikola Tesla was punk before it was cool.
 cover: /assets/img/covers/tesla.png
 tags: [articles]

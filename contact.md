@@ -6,11 +6,11 @@ cover: /assets/img/covers/landscapeview3.jpg
 permalink: /contact/
 ---
 
-I am glad to hear from people about collaborations, sensor and telemetry design,
-fieldwork at Dangermond, HPC workflows, or prospective study at UCSB. If you are
-a student thinking about graduate school in ecohydrology or remote sensing,
-please do write — I had a lot of help getting here and I am happy to pass some
-of it on.
+I'm glad to hear from people about collaborations, building sensors and field
+radio networks, fieldwork at Dangermond, running research code on a computing
+cluster, or coming to study at UCSB. If you're a student thinking about graduate
+school in ecohydrology or remote sensing, please do write. I had a lot of help
+getting here and I'm happy to pass some of it on.
 
 {% include connect.html intro="false" %}
 
@@ -44,10 +44,10 @@ of it on.
 
 ## A note on timing
 
-During certain field campaigns I am often at places with patchy connectivity,
-so a slow reply is usually a network problem rather than a lack of interest.
-If something is genuinely urgent, say so in the subject line and I will find a
-signal. Please do not hesitate to send reminders as well
+During some field campaigns I'm somewhere with patchy signal, so a slow reply
+usually means a bad connection, not a lack of interest. If something is urgent,
+say so in the subject line and I'll go find a signal. And please don't hesitate
+to send reminders.
 
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/gatewaystarlink.jpg' | relative_url }}" alt="The Starlink gateway installation at the field site" loading="lazy">

@@ -1,44 +1,47 @@
 ---
 title: Scaling Evapotranspiration Across Thermal Scales
-subtitle: How much of the variability in dryland ET disappears when you coarsen land surface temperature — and which of seven ET models notice.
+subtitle: How much detail about water loss from dry landscapes disappears when you blur the ground temperature map, and which of seven models notice.
 year: 2025
 status: Ongoing
 featured: true
 cover: /assets/img/covers/labworkleafwaterpotential.jpg
 thumb: /assets/img/cards/3d-remodelling-tree.jpg
-role: Lead author (poster), co-author (EGU oral)
+role: Lead author (poster), co-author (EGU talk)
 stack: [Python, SLURM, NEON, Google Earth Engine]
 ---
 
-Evapotranspiration is the largest terrestrial water flux after precipitation,
-and we mostly estimate it from land surface temperature observed at whatever
-resolution the satellite happens to offer. In drylands, where a single pixel
-can contain both a transpiring canopy and bare soil at forty degrees, that
-choice is not innocent.
+Evapotranspiration (ET) is all the water that leaves the land for the air,
+whether it evaporates from the soil or passes out through plant leaves. After
+rainfall, it's the biggest flow of water on land, and we mostly estimate it from
+the temperature of the ground surface, seen at whatever resolution the satellite
+happens to offer. In drylands, where a single pixel can contain both a tree
+busy giving off water and bare soil at forty degrees, that choice is not
+innocent.
 
-This strand of my work asks how the variance in land surface temperature
-propagates into ET estimates as you move across scales — from centimetre-scale
-UAS thermal imagery up to the kilometre-scale pixels most models are actually
-run on.
+This part of my work asks how the patchiness in surface temperature carries
+through into ET estimates as you zoom out, from drone thermal images with
+centimetre-sized pixels up to the kilometre-sized pixels most models are
+actually run on.
 
-## Computer Vision in remote sensing
+## Borrowing from computer vision
 
-My primary hypothesis lies in using different convolusion filters (e.g. a wavelet decomposition)
-across different resolutions to narrow down the spatial patterns, clusters, components, and configurations
-of an ecosystem that affect the landscape heterogeneity. By inferring the ecosystem processes underlying these
-convolusion patterns and remote sensing products, we can inch closer to a mechanistic understanding of
-what natural processes and feedbacks affect the uncertainty in our evapotranspiration estimation across scales.
+Convolution filters are a computer vision tool for picking out patterns in an image (a wavelet
+decomposition is one example). My main hypothesis is that running them across
+different resolutions can narrow down which spatial patterns in an ecosystem (its clusters, its parts and
+how they're arranged) make the landscape so patchy. If we can then work out which ecosystem processes sit
+behind those patterns and the satellite and drone products, we inch closer to understanding the actual
+mechanisms: which natural processes and feedbacks drive the uncertainty in our ET estimates across scales.
 
-## Model intercomparison
+## Comparing the models
 
-To test this properly, seven ET models are cross-validated against NEON tower
-sites: **PT-JPL**, **PT-JPL-SM**, **STIC**, **MOD16**, **TSEB**, **SSEBop** and
+To test this properly, seven ET models get checked against measurements from
+towers run by NEON (the US National Ecological Observatory Network): **PT-JPL**, **PT-JPL-SM**, **STIC**, **MOD16**, **TSEB**, **SSEBop** and
 **GeeSEBAL**. Each makes different assumptions about how surface temperature
-relates to water stress, so each degrades differently as resolution coarsens.
+relates to water stress, so each falls apart differently as the pixels get bigger.
 
-Assembling the meteorological forcing data for that comparison turned into a
-project in its own right — see
-[the forcing pipeline]({{ '/projects/slurm-metforcing-pipeline/' | relative_url }}).
+Gathering the weather data those models need as input turned into a project
+of its own; see
+[the weather data pipeline]({{ '/projects/slurm-metforcing-pipeline/' | relative_url }}).
 
 ## Where it has been presented
 
