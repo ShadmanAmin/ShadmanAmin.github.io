@@ -9,8 +9,12 @@ thumb: /assets/img/cards/landscapeview2.jpg
 role: Project Lead, Dangermond Ecohydrology (WAVEs Lab / Earth Research Institute)
 stack: [LiDAR, UAS thermal, Multispectral, Sapflow, HPC]
 links:
+  - label: Live field dashboard
+    url: https://weather-dashboard-48ei.onrender.com/
   - label: Live digital twin map
     url: https://dangermond-map.onrender.com/
+  - label: WAVEs Lab
+    url: https://www.waveslab.org/
 ---
 
 Coast live oak woodlands are a defining feature of the California coast, and
@@ -22,6 +26,15 @@ south-facing slope are living in different climates.
 My dissertation attacks that gap directly, at the Jack and Laura Dangermond
 Preserve at Point Conception, by instrumenting a transect that runs from
 north-facing to south-facing aspect and measuring water use tree by tree.
+
+<figure class="figure-wide">
+  <video controls preload="none" playsinline
+         poster="{{ '/assets/video/dangermond-aerial-view-poster.jpg' | relative_url }}">
+    <source src="{{ '/assets/video/dangermond-aerial-view.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support embedded video.
+  </video>
+  <figcaption>The field site from the air: up from a met station enclosure, over the oak woodland, out to the Pacific.</figcaption>
+</figure>
 
 ## The measurement stack
 

@@ -18,9 +18,13 @@
     <footer class="site-footer clearfix">
       <section class="copyright">
         <a href="{{ '/' | relative_url }}">{{ site.name }}</a> &copy; {{ site.time | date: '%Y' }}
+        &middot; {{ site.affiliation }}
       </section>
       <section class="poweredby">
-        {{ site.affiliation }} &middot;
+        <a href="mailto:{{ site.email }}">Email</a> &middot;
+        <a href="{{ site.social.linkedin }}" rel="me noopener">LinkedIn</a> &middot;
+        <a href="{{ site.social.github }}" rel="me noopener">GitHub</a> &middot;
+        <a href="{{ site.lab_url }}" rel="noopener">WAVEs Lab</a> &middot;
         <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
       </section>
     </footer>

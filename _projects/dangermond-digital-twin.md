@@ -11,6 +11,8 @@ stack: [Python, JavaScript, Web mapping]
 links:
   - label: Open the live dashboard
     url: https://weather-dashboard-48ei.onrender.com/dashboard/
+  - label: Built in the WAVEs Lab
+    url: https://www.waveslab.org/
 ---
 
 A telemetry network that nobody can monitor realtime is useless. This is the front end for the
@@ -24,6 +26,15 @@ streams, and the frontend map and dashboard that render them.
 <figure class="figure-wide">
   <img src="{{ '/assets/img/cards/3d-remodelling-tree.jpg' | relative_url }}" alt="A three-dimensional reconstruction of an individual tree canopy" loading="lazy">
   <figcaption>Individual canopy reconstruction — the geometry behind a point on the map.</figcaption>
+</figure>
+
+<figure class="figure-wide">
+  <video controls preload="none" playsinline
+         poster="{{ '/assets/video/dangermond-aerial-view-poster.jpg' | relative_url }}">
+    <source src="{{ '/assets/video/dangermond-aerial-view.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support embedded video.
+  </video>
+  <figcaption>Where the data comes from: one of the met stations on the transect, and the woodland around it.</figcaption>
 </figure>
 
 ## Why do this?

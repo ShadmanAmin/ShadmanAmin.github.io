@@ -7,7 +7,7 @@ permalink: /about/
 ---
 
 I am a PhD candidate in the Department of Geography at UC Santa Barbara, in the
-[Caylor (WAVEs) Lab](https://caylor.eri.ucsb.edu/) and [Vegetation Dynamics (GROVE)Lab](https://trugmanlab.geog.ucsb.edu/), co-advised by Kelly Caylor and Anna Trugman. My dissertation is about how coast live oak
+[Caylor (WAVEs) Lab]({{ site.lab_url }}) and [Vegetation Dynamics (GROVE) Lab]({{ site.second_lab_url }}), co-advised by Kelly Caylor and Anna Trugman. My dissertation is about how coast live oak
 (*Quercus agrifolia*) woodlands survive drought — and, increasingly, about what
 it takes to measure that honestly at the scale of an individual tree.
 
@@ -52,6 +52,7 @@ standing reserve of time for whichever of the three has broken.
 <ul class="facts-list">
   <li><span class="k">Position</span><span class="v">PhD Student, Geography, UC Santa Barbara (2023–present)</span></li>
   <li><span class="k">Advisors</span><span class="v">Kelly Caylor and Anna Trugman</span></li>
+  <li><span class="k">Lab</span><span class="v"><a href="{{ site.lab_url }}" rel="noopener">WAVEs Lab</a> (Caylor) and <a href="{{ site.second_lab_url }}" rel="noopener">GROVE Lab</a> (Trugman)</span></li>
   <li><span class="k">Role</span><span class="v">Graduate Student Researcher, Dangermond Ecohydrology, Earth Research Institute</span></li>
   <li><span class="k">Field site</span><span class="v">Jack &amp; Laura Dangermond Preserve, Point Conception, CA</span></li>
   <li><span class="k">Certification</span><span class="v">FAA Part 107 remote pilot</span></li>
@@ -108,6 +109,6 @@ Studies (2023) · Davis United World College Scholar (2019–2023)
 
 ---
 
-If you would like the long version, there is a [CV-shaped page](/contact/) worth
-of detail I am happy to send on request — or you can just
-[email me](mailto:{{ site.email }}).
+If you would like the long version, there is a CV-shaped page worth of detail
+I am happy to send on request. The [contact page]({{ '/contact/' | relative_url }})
+has every way to reach me, or you can just [email me](mailto:{{ site.email }}).

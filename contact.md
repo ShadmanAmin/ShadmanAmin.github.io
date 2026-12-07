@@ -12,6 +12,8 @@ a student thinking about graduate school in ecohydrology or remote sensing,
 please do write — I had a lot of help getting here and I am happy to pass some
 of it on.
 
+{% include connect.html intro="false" %}
+
 <ul class="contact-links">
   <li>
     <span class="k">Email</span>
@@ -26,8 +28,17 @@ of it on.
     <a href="{{ site.social.linkedin }}" rel="me noopener">linkedin.com/in/shadmanamin</a>
   </li>
   <li>
+    <span class="k">Lab</span>
+    <a href="{{ site.lab_url }}" rel="noopener">{{ site.lab }}</a> &middot;
+    <a href="{{ site.second_lab_url }}" rel="noopener">{{ site.second_lab }}</a>
+  </li>
+  <li>
     <span class="k">Where</span>
     <span>{{ site.affiliation }}<br>Ellison Hall, UC Santa Barbara, Santa Barbara, CA 93106</span>
+  </li>
+  <li>
+    <span class="k">Address book</span>
+    <a href="{{ '/shadman-amin.vcf' | relative_url }}" download>Download my contact card (.vcf)</a>
   </li>
 </ul>
 

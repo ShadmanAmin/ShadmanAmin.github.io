@@ -1,8 +1,9 @@
 {%- assign page_title = page.title | default: site.name -%}
 {%- if page.url == "/" -%}
-  {%- assign full_title = site.name -%}
+  {%- assign page_title = site.name | append: " · " | append: site.tagline -%}
+  {%- assign full_title = page_title -%}
 {%- else -%}
-  {%- assign full_title = page_title | append: " &middot; " | append: site.name -%}
+  {%- assign full_title = page_title | append: " · " | append: site.name -%}
 {%- endif -%}
 {%- assign desc = page.description | default: site.description | strip_newlines | strip -%}
 {%- assign canonical = page.url | replace: 'index.html', '' | absolute_url -%}
@@ -11,21 +12,55 @@
 <title>{{ full_title }}</title>
 <meta name="description" content="{{ desc | escape }}" />
 <link rel="canonical" href="{{ canonical }}" />
+<meta name="author" content="{{ site.author }}" />
 <meta name="referrer" content="origin" />
 <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url }}" type="image/svg+xml" />
 <link rel="alternate" type="application/rss+xml" title="{{ site.name }}" href="{{ '/feed.xml' | relative_url }}" />
 
 <meta property="og:site_name" content="{{ site.name }}" />
 <meta property="og:type" content="{% if page.date %}article{% else %}website{% endif %}" />
-<meta property="og:title" content="{{ page_title | escape }}" />
+<meta property="og:title" content="{{ full_title | escape }}" />
 <meta property="og:description" content="{{ desc | escape }}" />
 <meta property="og:url" content="{{ canonical }}" />
 <meta property="og:image" content="{{ social_img }}" />
+<meta property="og:image:alt" content="{{ page.cover_alt | default: 'Coast live oak woodland at the Dangermond Preserve, California' | escape }}" />
+<meta property="og:locale" content="en_US" />
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="{{ page_title | escape }}" />
+<meta name="twitter:title" content="{{ full_title | escape }}" />
 <meta name="twitter:description" content="{{ desc | escape }}" />
 <meta name="twitter:image:src" content="{{ social_img }}" />
+
+{%- if page.url == "/" or page.url == "/about/" or page.url == "/contact/" %}
+{%- comment -%}
+  schema.org Person: lets search engines tie the name to the same person on
+  GitHub, LinkedIn and the lab site. Strings go through jsonify for escaping.
+{%- endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author | jsonify }},
+  "url": {{ '/' | absolute_url | jsonify }},
+  "image": {{ '/assets/img/cards/personal-headshot.jpg' | absolute_url | jsonify }},
+  "jobTitle": {{ site.job_title | jsonify }},
+  "email": {{ site.email | prepend: 'mailto:' | jsonify }},
+  "worksFor": {
+    "@type": "CollegeOrUniversity",
+    "name": {{ site.institution | jsonify }},
+    "department": { "@type": "Organization", "name": {{ site.affiliation | jsonify }} }
+  },
+  "memberOf": [
+    { "@type": "Organization", "name": {{ site.lab | jsonify }}, "url": {{ site.lab_url | jsonify }} },
+    { "@type": "Organization", "name": {{ site.second_lab | jsonify }}, "url": {{ site.second_lab_url | jsonify }} }
+  ],
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Colby College" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Santa Barbara", "addressRegion": "CA", "addressCountry": "US" },
+  "knowsAbout": ["Ecohydrology", "Remote sensing", "Drone (UAS) surveys", "Environmental sensors", "LoRa telemetry", "Evapotranspiration", "Coast live oak drought resilience"],
+  "sameAs": [{{ site.social.github | jsonify }}, {{ site.social.linkedin | jsonify }}]
+}
+</script>
+{%- endif %}
 
 <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Merriweather:300,700,700italic,300italic|Open+Sans:700,400" />
 <link rel="stylesheet" type="text/css" href="{{ '/assets/css/screen.css' | relative_url }}" />

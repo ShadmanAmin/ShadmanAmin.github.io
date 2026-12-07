@@ -2,6 +2,10 @@
 layout: default
 class: 'home-template'
 title: Home
+description: >-
+  Md Shadman Amin is a PhD candidate in Geography at UC Santa Barbara (WAVEs Lab).
+  He studies how oak trees get through drought, and builds the sensors, drone
+  payloads and live field dashboard that measure it.
 cover: /assets/img/covers/landscapeview3.jpg
 ---
 {% include site-header.html cover=page.cover big=true scroll=true
@@ -22,7 +26,39 @@ cover: /assets/img/covers/landscapeview3.jpg
 
   <p class="section-more">
     <a href="{{ '/about/' | relative_url }}">More about me &rarr;</a>
+    &nbsp;&middot;&nbsp;
+    <a href="#connect">Get in touch &rarr;</a>
   </p>
+
+  {%- comment -%} Featured build: the live field dashboard. {%- endcomment %}
+  <section class="feature" aria-labelledby="feature-title">
+    <div class="feature-text">
+      <p class="feature-kicker">What I'm building right now</p>
+      <h2 class="feature-title" id="feature-title">
+        <a href="{{ site.dashboard_url }}" rel="noopener">A live dashboard for my field site</a>
+      </h2>
+      <p>
+        There's no cell signal at the Dangermond Preserve, so the weather
+        stations and tree sensors on my study slope send their readings home
+        over long-range radio and Starlink. This dashboard is where those
+        readings show up, as they come in. I wrote both ends of it, the server
+        that collects the data and the page you see, and I'm still adding to it.
+      </p>
+      <p class="feature-actions">
+        <a class="button" href="{{ site.dashboard_url }}" rel="noopener">Open the live dashboard</a>
+        <a class="button button-quiet" href="{{ '/projects/dangermond-digital-twin/' | relative_url }}">How it works</a>
+      </p>
+      <p class="feature-note">It runs on a free server that naps when nobody's looking, so the first load can take about 30 seconds.</p>
+    </div>
+    <figure class="feature-media">
+      <video controls preload="none" playsinline
+             poster="{{ '/assets/video/dangermond-aerial-view-poster.jpg' | relative_url }}">
+        <source src="{{ '/assets/video/dangermond-aerial-view.mp4' | relative_url }}" type="video/mp4">
+        Your browser does not support embedded video.
+      </video>
+      <figcaption>Taking off from one of the weather stations that feeds the dashboard, then up over the oaks toward the Pacific.</figcaption>
+    </figure>
+  </section>
 
   <h3 class="section-title">Research</h3>
   {%- assign featured_research = site.research | where: "featured", true | sort: "year" | reverse -%}
@@ -51,5 +87,24 @@ cover: /assets/img/covers/landscapeview3.jpg
   </article>
   {%- endfor %}
   {% endif -%}
+
+  <h3 class="section-title" id="connect">Get in touch</h3>
+  {% include connect.html %}
+
+  <h3 class="section-title">Where I work</h3>
+  <ul class="affiliations">
+    <li>
+      <a href="{{ site.lab_url }}" rel="noopener">
+        <img src="{{ '/assets/img/waves_logo.png' | relative_url }}" alt="" width="56" height="50" loading="lazy">
+        <span><strong>WAVEs Lab</strong><br>Kelly Caylor, UC Santa Barbara</span>
+      </a>
+    </li>
+    <li>
+      <a href="{{ site.second_lab_url }}" rel="noopener">
+        <img src="{{ '/assets/img/grovelab_logo.png' | relative_url }}" alt="" width="58" height="50" loading="lazy">
+        <span><strong>GROVE Lab</strong><br>Anna Trugman, UC Santa Barbara</span>
+      </a>
+    </li>
+  </ul>
 
 </main>
