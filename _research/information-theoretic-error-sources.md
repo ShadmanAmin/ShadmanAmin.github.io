@@ -478,7 +478,8 @@ being the higher-order terms that grow as NDVI approaches the 1.05 pole). The
 sign that reaches LE goes through $$\partial\mathrm{LE}/\partial\mathrm{LAI}$$,
 which is positive for the transpiration term, so this term pushes Mode A
 low. The talk version tested the split directly with MOD16 on a 1 m UAV
-field at 30 m: the block-mean error was −10.5 %; giving the model the 1 m
+field at 30 m (the illustrative field and forcing of Section 4.4; the
+talk's recorded outputs): the block-mean error was −10.5 %; giving the model the 1 m
 NDVI with the 30 m LST cut it to −1.4 %, while giving it the 1 m LST with
 the 30 m NDVI left it at −10.6 %. Almost all of that error is in the
 vegetation terms, as Eq. (1.3) and the convexity above predict. The
@@ -704,8 +705,8 @@ $$
 \underbrace{H(T)}_{\text{total}} = \underbrace{I(T;T_c)}_{\text{retained}} + \underbrace{I(T;V\mid T_c)}_{\text{restorable}} + \underbrace{H(T\mid T_c,V)}_{\text{lost}} . \tag{3.9}
 $$
 
-The check value from the synthetic clustered scene of the study, at the
-first coarsening step: retained 2.0361 + restorable 0.3406 + lost 1.6150 =
+The check value (synthetic, illustrative) from the synthetic clustered
+scene of the study, at the first coarsening step: retained 2.0361 + restorable 0.3406 + lost 1.6150 =
 3.9917 bits against $$H = 3.9916$$ bits, the difference being rounding.
 
 The sum of the first two terms is, again by the chain rule, the information
@@ -729,8 +730,8 @@ any sharpening that maps each cell's own pair $$(T_{c,i}, V_i)$$ to
 $$\hat T_i$$, linear or not. It does **not** bind a method that also uses
 the NDVI map's block means or neighbourhood (TsHARP-style regressions on
 pixel-mean NDVI do): such a method conditions on more than $$(T_c, V)$$,
-and in the dispersed synthetic scene of the study the linear sharpener does
-slightly exceed retained + restorable at the coarsest steps (1.5235
+and in the dispersed synthetic scene of the study (synthetic, illustrative)
+the linear sharpener does slightly exceed retained + restorable at the coarsest steps (1.5235
 against 1.517–1.520 bits). For those methods the relevant bound is
 $$I(T;\,T_c, V, V_c)$$, with $$\beta \to 1$$ in Eq. (3.8).
 
@@ -834,8 +835,16 @@ $$
 
 The conditional form shows why the restorable term is the fragile one: it
 needs counts in every (coarse temperature bin × fine temperature bin × NDVI
-bin) cell, and at small pixel sizes the bias is as large as the signal
-(11.5–14 % of $$H$$ at 2–10 m, 2.5–5 % at 30–60 m in the talk version). The
+bin) cell, and at small pixel sizes the bias is as large as the signal.
+In the talk version the shuffled-NDVI estimate of the bias was 11.5, 14.0
+and 12.6 % of $$H$$ at 2, 5 and 10 m pixels, and 5.3 and 2.5 % at 30 and
+60 m. Those are plug-in estimates on the summer UAV field of Section 4.4,
+with 1 °C fine LST, 0.5 °C coarse LST and 0.05 NDVI bins, one permutation
+(seed 0), and $$H \approx 4.64$$ bits. The sample was every valid 1 m cell
+of the field. The recorded outputs do not give that count; the 26 complete
+30 m blocks imply at least 23,400 cells. One more difference: that budget
+conditions on both the 1 m NDVI and its block mean, so its restorable term
+is the $$\beta \to 1$$ form of Section 3.5. The
 study estimates that floor directly: **permute NDVI** across cells, which
 makes the true $$I(T;V_{perm}\mid T_c)$$ zero while keeping the NDVI
 marginal, and the plug-in value that remains estimates the bias. Because a
@@ -902,7 +911,10 @@ $$
 
 That is the "extra for the wrong shape" of the talk version: the 1 m
 histogram coded with a bell curve of the same mean and spread costs
-exactly its negentropy more than the histogram itself. A two-class pixel
+exactly its negentropy more than the histogram itself. On the talk's
+summer UAV field (1 °C bins, the binned analogue of Eq. 4.3), the recorded
+values are $$H(p) = 4.64$$ bits and $$D(p\Vert q) = 0.47$$ bits, so
+$$H(p,q) = 5.11$$ bits. This is univariate: LST only, with no NDVI. A two-class pixel
 (60 % at 28 ± 1.5 °C, 40 % at 42 ± 2.5 °C) has a negentropy of 0.98 bits;
 shift the bell's mean by 2 °C and 0.06 bits are added; widen it by half and
 0.18 bits are added (numbers from the numerical check of Section 7).
@@ -939,16 +951,24 @@ both vanish with the within-pixel covariance: the $$I(T;V\mid P)$$ bits and
 the $$-F_{TV}C_{TV,P}$$ term of the Jensen gap, Eq. (2.5). (For
 non-Gaussian pairs the information can be non-zero at zero covariance.)
 
-This gives a reading of the "ladder" in the talk version (MOD16 on a 1 m
-UAV field from the Dangermond Preserve, 30 m blocks, error in % of the
-1 m truth). Each rung replaces the 1 m sub-pixel distribution with
-something simpler and runs the model on it:
+This gives a reading of the "ladder" in the talk version. Each rung
+replaces the 1 m sub-pixel distribution of every 30 m block with something
+simpler, runs MOD16 on it, and reports the block-flux error in % of the
+1 m truth. The rungs are built in `collapses()` of the talk's
+`make_talk_figures.py` (ET Model Heterogeneity, commit `2026002`) and are
+described here as the code builds them. The numbers are the talk's
+recorded outputs (`numbers.json`): 26 complete 30 m blocks of a 1 m UAV
+(MicaSense) LST and NDVI field over the Dangermond Preserve oak woodland,
+1 July 2021. The LST is a radiometric temperature with no emissivity
+correction, and its unit was inferred from the band statistics. MOD16 runs
+with illustrative noon forcing. These are illustrative numbers from one
+field, not a result of either study.
 
 | Rung | What is kept inside the pixel | Error | What Eq. (2.5) says is missing |
 |---|---|---|---|
 | average only (Mode A) | the mean | −10.5 % | all three second-order terms |
-| bell curve | mean and spread | +0.6 ± 0.5 % | third-order shape terms, and the covariance term if the rung did not match it (not recorded) |
-| links broken | every marginal value, pairing shuffled | −1.45 ± 0.02 % | the covariance term $$-F_{TV}C_{TV,P}$$ |
+| bell curve | per-block Gaussian with the 1 m mean and SD, drawn jointly with NDVI so it keeps the within-block LST–NDVI covariance (900 draws per block); MOD16; mean ± SD over 10 seeds | +0.6 ± 0.5 % | third- and higher-order shape terms (and sampling noise) |
+| links broken | every 1 m value, NDVI permuted within the block; mean ± SD over 10 seeds | −1.45 ± 0.02 % | the covariance term $$-F_{TV}C_{TV,P}$$ |
 | real | the 1 m field | 0 | nothing |
 
 Expanding $$F(T, V_{perm})$$ around the true pairs shows that shuffling
@@ -958,15 +978,25 @@ $$
 \langle F(T, V_{perm})\rangle - \langle F(T,V)\rangle \approx -F_{TV}\,\langle C_{TV,P}\rangle , \tag{4.5}
 $$
 
-exact for a quadratic $$F$$. The ladder is the second-order expansion in
-action: most of the −10.5 % is recovered once the spread inside the pixel
-is represented, and what the pairing (the copula, i.e. the dependence
+exact for a quadratic $$F$$. In the code, the bell-curve rung draws, for
+each block $$i$$,
+`rng.multivariate_normal([bT[i].mean(), bV[i].mean()], np.cov(bT[i], bV[i]), size=bT.shape[1], method="svd")`:
+LST and NDVI together, with the block's 1 m means and its full 2 × 2
+covariance (sample divisor $$n-1$$), 900 draws for a 30 m block. The NDVI
+draws are then clipped to [−1, 1]. The links-broken rung keeps the real
+LST and applies `rng.permutation` to each block's NDVI. Seeds are 0–9, and
+the ± is the standard deviation over the ten seeds (`np.std`, divisor
+$$n$$). So the bell curve matches every term of Eq. (2.5), and the
+expansion predicts an error of third order only, which is what it gives
+(+0.6 ± 0.5 %). The ladder is the second-order expansion in action: almost
+all of the −10.5 % is recovered once the within-block means, variances and
+covariance are represented, and what the pairing (the copula, i.e. the dependence
 structure between LST and NDVI once their individual distributions are
 fixed) adds is about one and a half percent. Eq. (4.5)
 also ties the ladder to the control of Section 3.7. For a model with
 $$F_{TT} \approx 0$$, Eq. (3.15) and Eq. (4.5) predict, to second order with the Hessian at each pixel mean, the same number,
 $$-F_{TV}\langle C_{TV,P}\rangle$$: on the UAV field the control (1 m
-NDVI, 30 m LST) gave −1.4 % and the links-broken rung −1.45 %. Variances
+NDVI, 30 m LST) gave −1.37 % and the links-broken rung −1.45 %. Variances
 first, pairing second, temperature non-linearity last: the signature of a model
 whose non-linearity lives in vegetation (Section 2.4).
 
@@ -974,56 +1004,105 @@ whose non-linearity lives in vegetation (Section 2.4).
 
 ## 5. Transfer divergence: when a relation moves between scenes
 
-Sharpening fits a relation on one scene ($$A$$, the training scene) and
-applies it to another ($$B$$). Let $$Y$$ be the target (fine LST) and $$X$$
-the conditions it is predicted from. The KL divergence has its own chain
-rule, which splits the change between scenes into a shift of the inputs and
-a change of the relation:
+Sharpening fits a relation on one scene ($$A$$, the source scene) and
+applies it to another ($$B$$, the target scene). Let $$Y$$ be the target
+variable (fine LST) and $$X$$ the conditions it is predicted from. The KL
+divergence has its own chain rule, which splits the change between scenes
+into a shift of the inputs and a change of the relation:
 
 $$
 \begin{aligned}
 D\big(p_B(X,Y)\,\Vert\,p_A(X,Y)\big) = {}&\underbrace{D\big(p_B(X)\,\Vert\,p_A(X)\big)}_{\text{input shift}}\\
-&+ \underbrace{\sum_x p_B(x)\,D\big(p_B(Y\mid x)\,\Vert\,p_A(Y\mid x)\big)}_{\text{transfer divergence}} .
+&+ \underbrace{\mathbb E_{p_B(X)}\Big[D\big(p_B(Y\mid X)\,\Vert\,p_A(Y\mid X)\big)\Big]}_{\text{transfer divergence}} .
 \end{aligned} \tag{5.1}
 $$
 
-The study estimates both on binned values. Empty bins would make
-$$p_A(y\mid x) = 0$$ and the divergence infinite (the problem of Section 4.3),
-so the counts are smoothed with $$\alpha = \tfrac12$$ pseudo-counts per bin
-(the Krichevsky–Trofimov choice) over the $$K = 50$$ target bins:
+The second term is Eq. 5 of the synthetic raster study, with the fine LST
+as the target and the coarse LST and a 1 m covariate as the conditions:
+$$\mathbb E_B\big[D\big(p_B(T_f\mid T_c, C)\,\Vert\,p_A(T_f\mid T_c, C)\big)\big]$$,
+i.e. scene $$B$$ relative to scene $$A$$, weighted by $$B$$.
+
+**The estimator.** In the study's code (`cond_kl(sB, sA, r, alpha=0.5, K=50)`
+in `drivers_fig2_fig4.py`) the transfer divergence is a plug-in sum over
+conditioning cells $$c$$ and target bins $$t$$, in bits:
 
 $$
-\hat p(y\mid x) = \frac{n(x,y) + \alpha}{n(x) + K\alpha} . \tag{5.2}
+\begin{gathered}
+\hat D_{B\Vert A}=\sum_{c} w_B(c)\sum_{t=0}^{K-1} p_B(t\mid c)\,\log_2\frac{p_B(t\mid c)}{q_A(t\mid c)},\\[4pt]
+w_B(c)=\frac{n_B(c)}{N_B},\qquad p_B(t\mid c)=\frac{n_B(c,t)}{n_B(c)},
+\end{gathered} \tag{5.2}
 $$
 
-**Why the transfer divergence, not the input shift, tracks the transfer
-loss.** Take Gaussian conditionals, $$Y\mid x \sim \mathcal N(a_S + b_Sx,\ s_S^2)$$
-in scene $$S \in \{A, B\}$$. Applying Eq. (4.2) at every $$x$$ and averaging
+$$
+q_A(t\mid c)=\frac{n_A(c,t)+\alpha}{n_A(c)+K\alpha},\qquad \alpha=\tfrac12,\ K=50 . \tag{5.3}
+$$
+
+* **Smoothing on $$A$$ only.** Scene $$B$$ enters with its raw relative
+  counts. Only the reference $$q_A$$ is smoothed, with add-½
+  (Krichevsky–Trofimov) pseudo-counts over the $$K$$ target bins, which keeps
+  every $$q_A > 0$$ and so keeps $$\hat D$$ finite (the problem of
+  Section 4.3). A conditioning cell seen in $$B$$ but never in $$A$$ has
+  $$n_A(c) = 0$$ and gets the uniform $$q_A = 1/K$$.
+* **Bins.** A conditioning cell is (coarse LST: the 16 m block mean
+  upsampled to 1 m, $$r = 16$$, in 1 °C bins from 10 °C) × (fine 1 m NDVI in
+  0.1 bins from −0.5). The target is the fine 1 m LST in 1 °C bins from
+  10 °C, clipped to bins 0–49 (10–60 °C). **These conditioning bins are
+  coarser than the ones of the information budget of Section 3** (coarse LST
+  0.5 °C, NDVI 0.05), so the two sets of numbers are not on the same grid.
+* **Units reported.** The figure of the study (Fig. 4d) gives $$\hat D$$ as
+  a percentage of $$H(T_f)$$ of the source scene $$A$$.
+
+**The input-shift comparator** (`cov_kl`) is a divergence of the block
+means, not of the conditioning cells above:
+$$D\big(p_B(\bar T, \bar V)\,\Vert\,q_A(\bar T, \bar V)\big)$$ on the 16 m
+block means of LST and NDVI, in 1 °C × 0.05 NDVI bins, with the same add-½
+smoothing on $$A$$ over the union of the two scenes' occupied bins. Because
+it lives on different variables and bins from Eq. (5.2), the two estimates
+do not add up to the joint divergence of Eq. (5.1); the chain rule is the
+reason for the split, not an identity between the two numbers.
+
+**What the transfer divergence measures, in the Gaussian case.** Take
+Gaussian conditionals, $$Y\mid x \sim \mathcal N(a_S + b_Sx,\ s_S^2)$$ in
+scene $$S \in \{A, B\}$$. Applying Eq. (4.2) at every $$x$$ and averaging
 over $$p_B(x)$$:
 
 $$
 \begin{gathered}
 \text{transfer divergence} = \tfrac12\left[\ln\frac{s_A^2}{s_B^2} - 1 + \frac{\mathrm{MSE}_{A\to B}}{s_A^2}\right],\\[4pt]
 \mathrm{MSE}_{A\to B} = s_B^2 + \mathbb E_B\big[(\delta a + \delta b\,X)^2\big],
-\end{gathered} \tag{5.3}
+\end{gathered} \tag{5.4}
 $$
 
 in nats (divide by $$\ln 2$$ for bits), with $$\delta a = a_B - a_A$$ and
-$$\delta b = b_B - b_A$$,
+$$\delta b = b_B - b_A$$. $$\mathrm{MSE}_{A\to B}$$ is the mean squared
+error of the relation fitted on $$A$$ when it is used on $$B$$, so in this
+idealised case the transfer divergence is a linear function of the
+transfer error. The input shift enters only through
+$$\mathbb E_B[(\delta a + \delta bX)^2]$$: moving the inputs costs nothing
+if the relation is the same ($$\delta a = \delta b = 0$$).
 
-where $$\mathrm{MSE}_{A\to B}$$ is the mean squared error of the relation
-fitted on $$A$$ when it is used on $$B$$. The transfer divergence is a linear
-function of that error, the quantity whose growth is the transfer loss. The
-input shift enters only through $$\mathbb E_B[(\delta a + \delta bX)^2]$$:
-moving the inputs costs nothing if the relation is the same
-($$\delta a = \delta b = 0$$). That is consistent with the rank
-correlations in the study, 0.68 between transfer loss and transfer
-divergence against 0.52 for the input shift, though with $$n = 18$$ scene
-pairs the difference between the two is not statistically significant.
-The direction of the divergence ($$B$$ relative to $$A$$) and the
-$$p_B(x)$$ weighting are the natural reading of "how badly does $$A$$'s
-relation code $$B$$"; the study's documentation names the measure but does
-not write it out.
+**What the study's synthetic test shows.** On the study's own synthetic
+scenes the advantage does not show up. Eq. 5 ranked transfer loss no
+better than the input shift (Spearman ρ 0.68 vs 0.52, $$n = 18$$ synthetic
+scenes; $$p = 0.21$$ for dependent correlations; equal under per-target
+normalisation). This is an illustration only, not support for either
+measure:
+
+* The variants table has 19 rows. The 18 used leave out the "shuffled"
+  scene. Recomputed deterministically from `drivers_fig2_fig4.py` and
+  `figlib.py`, ρ is 0.676 against 0.523.
+* The two correlations share the same 18 scenes, and the two divergences
+  are themselves correlated (ρ = 0.81). An independent-samples Fisher $$z$$
+  is therefore the wrong test. The test for dependent correlations
+  (Meng, Rosenthal and Rubin, 1992) gives $$Z = 1.24$$, $$p = 0.21$$, and
+  a bootstrap of the difference (10,000 resamples) gives a 95 % interval of
+  [−0.13, 0.48].
+* If each loss is divided by its own target-fitted RMSE, the two
+  correlations are the same: 0.484 against 0.486 ($$p = 0.99$$).
+* Putting the "shuffled" scene back in ($$n = 19$$) gives 0.71 against 0.30
+  ($$p = 0.02$$). That one scene drives the whole gap, because the
+  target-fitted relation fails there (error 6.94 °C, loss −5.17 °C), so it
+  is not counted as support either.
 
 ---
 
@@ -1037,7 +1116,7 @@ not write it out.
 | clips and thresholds | outside the Taylor series; exact Gaussian forms, Eq. (2.7) | – | pixel means near a limit | nothing local: a property of the model |
 | shape (bimodality, skew) | $$\langle R_3\rangle$$, third and higher moments | negentropy $$\mathcal J(p)$$, Eq. (4.2) | mixed land cover | a distribution-aware method |
 | wrong mean or spread of an assumed distribution | – | mean and spread terms of Eq. (4.2) | a mis-specified sub-pixel model | moment matching |
-| moving a fitted relation | – | transfer divergence, Eq. (5.1), (5.3) | change of the $$Y\mid X$$ relation | refitting per scene |
+| moving a fitted relation | – | transfer divergence, Eq. (5.1)–(5.3); Gaussian form (5.4) | change of the $$Y\mid X$$ relation | refitting per scene |
 | finite sample | – | plug-in bias, Eq. (3.16)–(3.18) | many bins, few cells | permutation floor, KSG |
 
 The two approaches agree on the main point: **an ET model only feels the
@@ -1065,7 +1144,7 @@ before publishing (script: 2 × 10⁶ to 2.6 × 10⁶ draws per check):
 | Eq. (2.7), $$\mu = 0.1,\ s = 0.3$$ | 0.17627 | 0.17645 |
 | FD $$F_{VV}$$ across a 1.15 jump, $$h = 0.002$$ | 2.875 × 10⁵ | 2.875 × 10⁵ |
 | Eq. (4.2), bimodal pixel, four Gaussian models | 0.98490, 1.04160, 1.16912, 4.13142 bits | identical to 5 decimals (quadrature) |
-| Eq. (5.3), Gaussian regressions | 2.1121 bits | 2.1130 |
+| Eq. (5.4), Gaussian regressions | 2.1121 bits | 2.1130 |
 | Eq. (3.16), 50 equiprobable bins, $$N = 400$$ | −0.0884 bits | −0.0905 |
 
 For the block-divisor line, it is worth noting Eq. (2.5) is exact per pixel when
@@ -1086,6 +1165,7 @@ not $$n-1$$.
 * Kullback, S., Leibler, R. A. (1951). On information and sufficiency. *Annals of Mathematical Statistics* 22, 79–86.
 * Kustas, W. P., Norman, J. M. (1999). Evaluation of soil and vegetation heat flux predictions using a simple two-source model with radiometric temperatures for partial canopy cover. *Agricultural and Forest Meteorology* 94, 13–29.
 * MacKay, D. J. C. (2003). *Information Theory, Inference, and Learning Algorithms.* Cambridge University Press.
+* Meng, X.-L., Rosenthal, R., Rubin, D. B. (1992). Comparing correlated correlation coefficients. *Psychological Bulletin* 111, 172–175.
 * Miller, G. A. (1955). Note on the bias of information estimates. In H. Quastler (ed.), *Information Theory in Psychology*, Free Press, 95–100.
 * Monteith, J. L. (1965). Evaporation and environment. *Symposia of the Society for Experimental Biology* 19, 205–234.
 * Mu, Q., Zhao, M., Running, S. W. (2011). Improvements to a MODIS global terrestrial evapotranspiration algorithm. *Remote Sensing of Environment* 115, 1781–1800.
