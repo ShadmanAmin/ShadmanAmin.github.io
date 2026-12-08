@@ -60,6 +60,14 @@ independent audit.
 | $$F(T,V)$$ | an ET model: latent heat flux LE as a function of the surface state, with the meteorology held fixed | W m⁻² |
 | $$H(\cdot),\ h(\cdot)$$ | discrete (Shannon) and differential entropy | bits |
 | $$I(\cdot\,;\cdot),\ D(\cdot\Vert\cdot)$$ | mutual information, Kullback–Leibler divergence | bits |
+| $$Q = R_n - G$$ | available energy | W m⁻² |
+
+A few letters are unavoidably used twice, as in their own fields: $$H$$ is
+sensible heat in Section 1 and entropy from Section 3 on; $$\sigma$$ alone
+is the Stefan–Boltzmann constant, $$\sigma$$ with a subscript a standard
+deviation; $$\alpha$$ is albedo, $$\alpha_{PT}$$ the Priestley–Taylor
+coefficient. Mode A and Mode B are the two runs of Section 2.1; scenes $$A$$
+and $$B$$ in Section 5 are a training and a target scene.
 
 All information quantities use $$\log_2$$, so they are in bits; divide a
 natural-log (nat) value by $$\ln 2$$ to get bits. LE converts to ET with
@@ -174,7 +182,7 @@ $$\lambda$$ and substituting $$q$$:
 
 $$
 \mathrm{LE} = \frac{\rho c_p}{\gamma}\,\frac{e_s - e_a}{r},\qquad
-\gamma \equiv \frac{c_p P}{\epsilon\,\lambda}\ \ (\approx 66\ \mathrm{Pa\,K^{-1}}\text{ at sea level}). \tag{1.5}
+\gamma \equiv \frac{c_p P}{\epsilon\,\lambda}\ \ (\approx 67\ \mathrm{Pa\,K^{-1}}\text{ at sea level}). \tag{1.5}
 $$
 
 The saturation vapour pressure over a wet surface follows the
@@ -189,28 +197,31 @@ $$
 
 the second form being the Tetens-type fit (Allen et al., 1998; the model
 code here uses 237.7 in the denominator). The slope used below is
-$$\Delta = de^*/dT$$, about 145 Pa K⁻¹ at 20 °C and 400 Pa K⁻¹ at 40 °C.
-$$e^*$$ is strongly convex in $$T$$: $$d^2e^*/dT^2 > 0$$. This is the main
-non-linearity hidden inside every Penman-type model.
+$$\Delta = de^*/dT$$, about 145 Pa K⁻¹ at 20 °C and 395 Pa K⁻¹ at 40 °C.
+$$e^*$$ is strongly convex in $$T$$: $$d^2e^*/dT^2 > 0$$. It would be a
+large source of aggregation error if it were evaluated at the surface
+temperature; in every model here it is evaluated at the air temperature,
+which is uniform over the scene, so it sets the level of LE but adds
+nothing to the sub-pixel error.
 
 ### 1.5 Penman–Monteith (MOD16)
 
 For a canopy, vapour leaves through stomata (surface resistance $$r_s$$) and
 then the air ($$r_a$$), so $$r = r_a + r_s$$ in Eq. (1.5), while heat sees only
-$$r_a$$. Write the available energy $$A = R_n - G$$ and the vapour pressure
-deficit $$D = e^*(T_a) - e_a$$. Penman's step is to linearise $$e^*$$ about the
+$$r_a$$. Write the available energy $$Q = R_n - G$$ and the vapour pressure
+deficit $$\mathrm{VPD} = e^*(T_a) - e_a$$. Penman's (1948) step is to linearise $$e^*$$ about the
 air temperature, $$e^*(T_s) \approx e^*(T_a) + \Delta\,(T_s - T_a)$$, and
 eliminate the unknown surface temperature with Eq. (1.4):
-$$T_s - T_a = H r_a/(\rho c_p) = (A - \mathrm{LE})\,r_a/(\rho c_p)$$.
+$$T_s - T_a = H r_a/(\rho c_p) = (Q - \mathrm{LE})\,r_a/(\rho c_p)$$.
 Substituting into Eq. (1.5),
 
 $$
-\mathrm{LE}\,\frac{\gamma\,(r_a + r_s)}{\rho c_p} = D + \frac{\Delta\,r_a\,(A-\mathrm{LE})}{\rho c_p}
+\mathrm{LE}\,\frac{\gamma\,(r_a + r_s)}{\rho c_p} = \mathrm{VPD} + \frac{\Delta\,r_a\,(Q-\mathrm{LE})}{\rho c_p}
 \quad\Longrightarrow\quad
-\mathrm{LE} = \frac{\Delta A + \rho c_p D / r_a}{\Delta + \gamma\,(1 + r_s/r_a)} . \tag{1.7}
+\mathrm{LE} = \frac{\Delta Q + \rho c_p\,\mathrm{VPD} / r_a}{\Delta + \gamma\,(1 + r_s/r_a)} . \tag{1.7}
 $$
 
-MOD16 (Mu et al., 2011) applies Eq. (1.7) separately to the wet canopy, the
+MOD16 (Monteith, 1965; Mu et al., 2011) applies Eq. (1.7) separately to the wet canopy, the
 transpiring canopy and the soil, with $$r_s$$ built from a biome maximum
 conductance, Tmin and VPD ramps, and LAI. In these studies LAI and the cover
 fraction come from NDVI:
@@ -220,6 +231,9 @@ $$
 \mathrm{LAI} = -\frac{\ln\!\big(1 - (\mathrm{NDVI}-0.05)\big)}{0.5} . \tag{1.8}
 $$
 
+In the code NDVI is first clipped to 0.01–0.95, $$\mathrm{NDVI}-0.05$$
+(fIPAR) to 0–1 and LAI to 0–10, which keeps Eq. (1.8) finite.
+
 **Where the curvature lives.** LE is concave and saturating in the canopy
 conductance $$g_s = 1/r_s$$; LAI is convex in NDVI
 ($$d^2\mathrm{LAI}/d\,\mathrm{NDVI}^2 = 2/(1.05-\mathrm{NDVI})^2 > 0$$); FVC is
@@ -228,11 +242,11 @@ through $$R_n$$. The vegetation terms, not the temperature terms, dominate.
 
 ### 1.6 Priestley–Taylor (PT-JPL, and the canopy of TSEB-PT)
 
-Over a large, uniformly wet surface the air saturates downwind, $$D \to 0$$,
+Over a large, uniformly wet surface the air saturates downwind, $$\mathrm{VPD} \to 0$$,
 and with $$r_s \to 0$$ Eq. (1.7) collapses to the equilibrium rate
-$$\mathrm{LE}_{eq} = \Delta A/(\Delta+\gamma)$$. Priestley and Taylor (1972)
+$$\mathrm{LE}_{eq} = \Delta Q/(\Delta+\gamma)$$. Priestley and Taylor (1972)
 found real, well-watered surfaces evaporate about 26 % faster, because
-entrainment of dry air keeps $$D > 0$$:
+entrainment of dry air keeps $$\mathrm{VPD} > 0$$:
 
 $$
 \mathrm{LE}_{PT} = \alpha_{PT}\,\frac{\Delta}{\Delta+\gamma}\,(R_n - G),\qquad \alpha_{PT}\approx 1.26 . \tag{1.9}
@@ -243,35 +257,43 @@ between 0 and 1 for green cover, temperature, moisture and wetness
 ($$f_g$$, $$f_T$$, $$f_M$$, $$f_{wet}$$), split into canopy, soil and
 interception. In these studies $$f_T = f_M = 1$$ by construction, so the
 remaining shape comes from NDVI through SAVI, fAPAR and fIPAR (clipped
-linear functions) and from $$R_n$$. Since $$\Delta/(\Delta+\gamma)$$ depends
+linear functions), the ratio $$f_g = \mathrm{fAPAR}/\mathrm{fIPAR}$$, the
+exponential soil share of $$R_n$$ (through LAI), and from $$R_n$$ itself. Since $$\Delta/(\Delta+\gamma)$$ depends
 only on $$T_a$$, which is uniform, PT-JPL is linear in $$R_n - G$$ and
 inherits $$T_s$$ curvature only through Eq. (1.3).
 
 ### 1.7 Contextual models: SSEBop and SEBAL
 
-**SSEBop** (Senay, 2018) bounds each pixel between a cold limit $$T_c$$ (where
-$$H \approx 0$$, so LE ≈ $$A$$) and a hot limit (where LE = 0, so
-$$H = A$$). Applying Eq. (1.4) at the hot limit with the same $$r_{ah}$$ and
-$$A$$ everywhere gives the hot–cold temperature difference
+**SSEBop** (Senay, 2018) bounds each pixel between a cold limit $$T_{cold}$$ (where
+$$H \approx 0$$, so LE ≈ $$Q$$) and a hot limit (where LE = 0, so
+$$H = Q$$). Applying Eq. (1.4) at the hot limit with the same $$r_{ah}$$ and
+$$Q$$ everywhere gives the hot–cold temperature difference
 
 $$
-dT = \frac{A\,r_{ah}}{\rho c_p},
+dT = \frac{Q\,r_{ah}}{\rho c_p},
 $$
 
-and for any pixel in between, $$H = \rho c_p (T_s - T_c)/r_{ah}$$, so the
+and for any pixel in between, $$H = \rho c_p (T_s - T_{cold})/r_{ah}$$, so the
 evaporative fraction is
 
 $$
-\mathrm{ETf} = 1 - \frac{H}{A} = \frac{T_c + dT - T_s}{dT},\qquad
+\mathrm{ETf} = 1 - \frac{H}{Q} = \frac{T_{cold} + dT - T_s}{dT},\qquad
 \mathrm{ET} = \mathrm{clip}(\mathrm{ETf},\,0,\,1.05)\cdot k\,\mathrm{ET}_r . \tag{1.10}
 $$
 
-With $$T_c$$ fixed for the scene (the FANO form
-$$T_c = \langle T_s\rangle - 1.25\,dT\,(0.9-\langle\mathrm{NDVI}\rangle)$$ on
+With $$T_{cold}$$ fixed for the scene (the FANO, "forcing and normalizing
+operation", form of Senay et al., 2023,
+$$T_{cold} = \langle T_s\rangle - 1.25\,dT\,(0.9-\langle\mathrm{NDVI}\rangle)$$ on
 scene means), **SSEBop is exactly linear in $$T_s$$**. Its second derivative
-is zero, so its only aggregation error comes from the clip.
+is zero, so its only aggregation error comes from the clip. Two caveats on
+Eq. (1.10): operational SSEBop reads ETf as a fraction of the reference ET
+$$\mathrm{ET}_r$$ (scaled by $$k$$), on the assumption that the cold limit
+evaporates at the reference rate, which is not quite the fraction of
+$$Q$$ derived above; and in the studies $$dT$$ is a per-scene constant
+read from Senay's climatological rasters, not computed from $$Q$$ and
+$$r_{ah}$$. Neither changes the linearity in $$T_s$$.
 
-**SEBAL** calibrates $$dT = a + bT_s$$ on a cold and a hot anchor and closes
+**SEBAL** (Bastiaanssen et al., 1998) calibrates $$dT = a + bT_s$$ on a cold and a hot anchor and closes
 LE = $$R_n - G - H$$ with $$H = \rho c_p(a+bT_s)/r_{ah}$$. With fixed
 anchors and a fixed roughness this is linear in $$T_s$$ apart from $$R_n$$,
 $$G$$ and the clip at LE ≥ 0.
@@ -293,7 +315,9 @@ out negative, $$\alpha_{PT}$$ is stepped down. **Where the curvature lives:**
 the exponential in LAI, the quartic mixing, the resistances, the
 $$\alpha_{PT}$$ loop, and a hard switch to a bare-soil branch at
 $$f_\theta \le 0.1$$, which makes ET jump by about 1.15 mm d⁻¹ in the
-implementation used here.
+TSEB-PT implementation of the synthetic raster study (measured there under
+its placeholder NDVI-to-LAI mapping). The $$f_\theta$$ form follows Kustas
+and Norman (1999).
 
 ### 1.9 The common form
 
@@ -312,9 +336,9 @@ Eq. (1.12) does to a *distribution* of $$(T,V)$$ inside a pixel.
 
 | Model | Linear in $$T_s$$? | Main curvature | Hard thresholds |
 |---|---|---|---|
-| PT-JPL | through $$R_n$$ only ($$T_s^4$$, weak) | clipped fAPAR, fIPAR, SAVI in NDVI | clips at 0 and 1 |
+| PT-JPL | through $$R_n$$ only ($$T_s^4$$, weak) | clipped fAPAR, fIPAR, SAVI; the ratio $$f_g$$; exponential soil share of $$R_n$$ | clips at 0 and 1 |
 | MOD16 | through $$R_n$$ only | conductance saturation, convex LAI(NDVI), FVC kinks | FVC clip, $$R_n \ge 0$$ |
-| SSEBop | exactly linear | none | ETf clip at 0 and 1.05 |
+| SSEBop | exactly linear (fixed $$T_{cold}$$) | none | ETf clip at 0 and 1.05 |
 | SEBAL | linear except $$R_n$$, $$G$$ | $$R_n$$, $$G(T_s,\alpha,\mathrm{NDVI})$$ | LE ≥ 0 |
 | TSEB-PT | no | exponential $$f_\theta$$(LAI), quartic mixing, resistances | bare-soil switch at $$f_\theta = 0.1$$, $$\alpha_{PT}$$ loop |
 
@@ -506,7 +530,7 @@ exactly the value recorded for TSEB-PT at its $$f_\theta = 0.1$$ switch. The
 "correction" is then $$\tfrac12\hat F_{VV}\sigma_V^2$$, hundreds of times
 the flux. Widening the step only helps once $$h$$ is as large as the
 sub-pixel spread, at which point it is no longer a derivative. That is the
-reason M2 is excluded for TSEB-PT and kept for the smooth models.
+reason M2 is excluded for TSEB-PT. In the synthetic raster study it is kept for the LST–NDVI trapezoid model, whose edge clips are far enough from most pixel means that the same five step sizes all beat Mode A.
 
 ---
 
@@ -516,7 +540,9 @@ Section 2 says the error is set by the within-pixel moments. The information
 budget asks a different question: *how much of the 1 m temperature field
 does a coarse pixel still hold, and how much could a 1 m covariate restore?*
 The answer is in bits, and for Gaussian fields it is a direct function of
-the same variance fractions.
+the same variance fractions. The budget is computed on LST only: NDVI is the
+covariate it conditions on, not a variable whose own information is
+counted.
 
 ### 3.1 Entropy, and why bin width matters for H but not for I
 
@@ -554,7 +580,7 @@ $$
 h_G = \tfrac12\log_2\!\big(2\pi e\,\sigma^2\big). \tag{3.3}
 $$
 
-The gap $$J(p) = h_G - h(p) \ge 0$$ is the **negentropy**, the information
+The gap $$\mathcal J(p) = h_G - h(p) \ge 0$$ is the **negentropy**, the information
 in the *shape* of $$p$$ beyond its variance. It returns in Section 4.
 
 ### 3.3 Mutual information, and the Gaussian formula
@@ -641,30 +667,34 @@ and the two pairs independent. Then:
 $$
 \begin{gathered}
 \rho^2_{TV\cdot T_c} = \frac{(C_{TV}^{w})^2}{f\sigma_T^2\,\big[f_V\sigma_V^2 + (1-f_V)\sigma_V^2(1-\rho_b^2)\big]}
-= \rho_w^2\,\kappa,\\[4pt]
-\kappa = \frac{f_V}{f_V + (1-f_V)(1-\rho_b^2)} \in [0,1],
+= \rho_w^2\,\beta,\\[4pt]
+\beta = \frac{f_V}{f_V + (1-f_V)(1-\rho_b^2)} \in [0,1],
 \end{gathered}
 $$
 
 and Eq. (3.5), applied conditionally, gives
 
 $$
-\boxed{\;\text{restorable} = I(T;V\mid T_c) = -\tfrac12\log_2\!\big(1 - \rho_w^2\,\kappa\big)\;} \tag{3.8}
+\boxed{\;\text{restorable} = I(T;V\mid T_c) = -\tfrac12\log_2\!\big(1 - \rho_w^2\,\beta\big)\;} \tag{3.8}
 $$
 
 This is where the **covariance term** shows up in information units. The
 restorable information is driven by the *within-pixel* temperature–greenness
 correlation $$\rho_w = C_{TV,P}/(\sigma_{T,P}\sigma_{V,P})$$, the very
 covariance that enters the Jensen gap through $$F_{TV}C_{TV,P}$$.
-$$\kappa$$ discounts it for the part of the 1 m NDVI that varies *between*
-pixels and is not explained by the coarse temperature: that part is noise
-for the purpose of sharpening. If NDVI has no within-pixel variance
+$$\beta$$ discounts it for the part of the 1 m NDVI that varies *between*
+pixels and is not explained by the coarse temperature: a cell's NDVI value
+alone cannot tell a high NDVI pixel from a cell that is greener than its
+pixel. A method that also uses the pixel's mean NDVI $$V_c$$, which the
+1 m map provides for free, removes that ambiguity:
+$$I(T;V\mid T_c, V_c) = -\tfrac12\log_2(1-\rho_w^2)$$, i.e. $$\beta \to 1$$
+(0.49 against 0.28 bits in the check field of Section 7). If NDVI has no within-pixel variance
 ($$f_V \to 0$$) or no within-pixel link to LST ($$\rho_w = 0$$), nothing is
 restorable, however strong the scene-level correlation.
 
 ### 3.6 The budget identity, the loss, and the ceiling
 
-The chain rule of entropy, applied twice,
+The chain rule of entropy (Cover and Thomas, 2006, §2.5), applied twice,
 $$H(T) = I(T;T_c) + H(T\mid T_c)$$ and
 $$H(T\mid T_c) = I(T;V\mid T_c) + H(T\mid T_c,V)$$, splits the entropy of
 the 1 m field into three non-negative parts:
@@ -693,22 +723,30 @@ I(T;\hat T) \le I(T;\,T_c, V). \tag{3.11}
 $$
 
 The recovered information $$I(T;\hat T)$$ of each sharpening method (M3
-linear, M4 non-linear) is measured against this bound. No method,
-however clever, can exceed it with these inputs; a method that reaches it
-has extracted everything NDVI knows about sub-pixel temperature.
+linear, M4 non-linear) is measured against this bound. The bound holds for
+any sharpening that maps each cell's own pair $$(T_{c,i}, V_i)$$ to
+$$\hat T_i$$, linear or not. It does **not** bind a method that also uses
+the NDVI map's block means or neighbourhood (TsHARP-style regressions on
+pixel-mean NDVI do): such a method conditions on more than $$(T_c, V)$$,
+and in the dispersed synthetic scene of the study the linear sharpener does
+slightly exceed retained + restorable at the coarsest steps (1.5235
+against 1.517–1.520 bits). For those methods the relevant bound is
+$$I(T;\,T_c, V, V_c)$$, with $$\beta \to 1$$ in Eq. (3.8).
 
 In the Gaussian model, combining Eqs. (3.6) and (3.8),
-$$2^{-2\,\text{ceiling}} = f\,(1-\rho_w^2\kappa)$$, and the lost term is the
+$$2^{-2\,\text{ceiling}} = f\,(1-\rho_w^2\beta)$$, and the lost term is the
 entropy of the residual that nothing can predict:
 
 $$
-\text{lost} \approx \tfrac12\log_2\!\Big(2\pi e\,\sigma_T^2\,f\,(1-\rho_w^2\kappa)\Big) - \log_2\Delta . \tag{3.12}
+\text{lost} \approx \tfrac12\log_2\!\Big(2\pi e\,\sigma_T^2\,f\,(1-\rho_w^2\beta)\Big) - \log_2\Delta . \tag{3.12}
 $$
 
-It is the only term that depends on the bin width $$\Delta$$, and it is
-valid while $$\Delta$$ is smaller than the residual standard deviation
-$$\sigma_T\sqrt{f(1-\rho_w^2\kappa)}$$; below that the binned "lost" goes to
-zero, because the residual fits in one bin.
+On the right-hand side of Eq. (3.9) it is the only term that depends on
+the bin width $$\Delta$$ (the total $$H$$ on the left does too, Eq. 3.2), and
+it is valid while $$\Delta$$ is smaller than the residual standard
+deviation $$\sigma_T\sqrt{f(1-\rho_w^2\beta)}$$; once $$\Delta$$ exceeds
+that, the binned "lost" goes to zero, because the residual fits in one
+bin.
 
 ### 3.7 From bits back to W m⁻²
 
@@ -745,7 +783,12 @@ $$
 \end{aligned} \tag{3.15}
 $$
 
-(Both forms are exact for a quadratic $$F$$; Section 7.) Reading
+(The first form is exact for a quadratic $$F$$, Section 7; the second
+needs the Gaussian retained bits of Eq. 3.6, not the plug-in value. For a
+general smooth $$F$$ both Eq. 3.15 and Eq. 4.5 below are second-order
+statements with the Hessian taken at each pixel mean; the independent audit
+found them within 10–15 % of Monte Carlo for an exponential–tanh test model,
+against under 1 % for Eq. 3.14.) Reading
 Eqs. (3.14) and (3.15) side by side gives the flux meaning of the
 restorable bits: **using them removes the covariance term completely and
 shrinks the temperature term from $$2^{-2\,\text{retained}}$$ to
@@ -760,12 +803,13 @@ modellers:
   removes.
 * For a model with real temperature curvature (TSEB-PT, contextual models
   near their clips), the temperature term matters too, and the restorable
-  bits reduce it, but only down to the ceiling.
+  bits reduce it, but only down to the ceiling (or the larger
+$$\beta \to 1$$ bound, for methods that use $$V_c$$).
 
 ### 3.8 Estimating the terms from rasters
 
 The studies do not assume Gaussian fields; they estimate every term by
-**plug-in** on binned values (LST in 1 °C bins over −10 to 90 °C, the coarse
+**plug-in** on binned values (LST in 1 °C bins, over −10 to 90 °C in the site runs and from 10 °C in the synthetic tests; the coarse
 LST in 0.5 °C bins, NDVI in 0.05 bins), replacing each $$p$$ in Eq. (3.1) by
 a relative count. Plug-in entropy is biased low. With $$m$$ occupied bins
 and $$N$$ samples (Miller, 1955),
@@ -774,8 +818,11 @@ $$
 \mathbb E\big[\hat H\big] \approx H - \frac{m-1}{2N\ln 2}, \tag{3.16}
 $$
 
-and because $$I = H(X) + H(Y) - H(X,Y)$$, the joint entropy is the most
-under-estimated and the plug-in mutual information is biased **high**:
+and because $$I = H(X) + H(Y) - H(X,Y)$$, the bias of the plug-in mutual
+information is the difference of three such terms (Panzeri and Treves,
+1996). It is usually **high**, whenever the joint distribution occupies
+more than $$m_X + m_Y - 1$$ cells; it turns low when one variable nearly
+determines the other, as the fine and coarse LST do at small pixel sizes:
 
 $$
 \begin{aligned}
@@ -788,18 +835,22 @@ The conditional form shows why the restorable term is the fragile one: it
 needs counts in every (coarse temperature bin × fine temperature bin × NDVI
 bin) cell, and at small pixel sizes the bias is as large as the signal
 (11.5–14 % of $$H$$ at 2–10 m, 2.5–5 % at 30–60 m in the talk version). The
-study measures that floor directly: **permute NDVI** across cells, which
-makes the true $$I(T;V_{perm}\mid T_c)$$ zero while keeping every marginal
-count, and the plug-in value that remains is the bias. The corrected
-ceiling is
+study estimates that floor directly: **permute NDVI** across cells, which
+makes the true $$I(T;V_{perm}\mid T_c)$$ zero while keeping the NDVI
+marginal, and the plug-in value that remains estimates the bias. Because a
+global shuffle also spreads NDVI over more bins within each coarse
+temperature bin than the real (coarse-correlated) NDVI occupies, the floor
+usually *over*-states the bias, so the corrected ceiling is conservative:
 
 $$
 \text{ceiling}^{*} = \text{retained} + \max\!\big(0,\ \text{restorable} - \text{restorable}_{perm}\big). \tag{3.18}
 $$
 
-A Miller–Madow correction (adding back Eq. 3.16) and a
-Kraskov–Stögbauer–Grassberger (2004) $$k$$-nearest-neighbour estimator, which
-avoids bins altogether, are available as cross-checks.
+A Miller–Madow correction (adding back Eq. 3.16) is available for every
+term. A Kraskov–Stögbauer–Grassberger (2004) $$k$$-nearest-neighbour
+estimator, which avoids bins altogether, cross-checks the unconditional
+terms (retained, recovered); its conditional form is not implemented, so it
+cannot check the restorable term.
 
 ---
 
@@ -830,11 +881,11 @@ $$
 -\int p\,\ln q\,dx = \tfrac12\ln(2\pi s^2) + \frac{\sigma^2 + (\mu - m)^2}{2s^2}.
 $$
 
-Subtracting $$h(p) = h_G(\sigma) - J(p)$$ (Eq. 3.3) gives an exact
-three-way split of the divergence (in nats; divide by $$\ln 2$$ for bits):
+Subtracting $$h(p) = h_G(\sigma) - \mathcal J(p)$$ (Eq. 3.3) gives an exact
+three-way split of the divergence (in nats, with $$\mathcal J$$ in nats too; divide everything by $$\ln 2$$ for bits):
 
 $$
-\boxed{\;D\big(p\,\Vert\,\mathcal N(m,s^2)\big) = \underbrace{\frac{(\mu-m)^2}{2s^2}}_{\text{mean error}} + \underbrace{\tfrac12\Big[\ln\frac{s^2}{\sigma^2} + \frac{\sigma^2}{s^2} - 1\Big]}_{\text{spread error}} + \underbrace{J(p)}_{\text{shape}}\;} \tag{4.2}
+\boxed{\;D\big(p\,\Vert\,\mathcal N(m,s^2)\big) = \underbrace{\frac{(\mu-m)^2}{2s^2}}_{\text{mean error}} + \underbrace{\tfrac12\Big[\ln\frac{s^2}{\sigma^2} + \frac{\sigma^2}{s^2} - 1\Big]}_{\text{spread error}} + \underbrace{\mathcal J(p)}_{\text{shape}}\;} \tag{4.2}
 $$
 
 The three terms are each non-negative and vanish separately: the first when
@@ -845,7 +896,7 @@ bell curve ($$m = \mu$$, $$s = \sigma$$) only the shape term survives, and the
 cross-entropy equals the Gaussian entropy whatever $$p$$ looks like:
 
 $$
-H(p, q_G) = h(p) + J(p) = h_G(\sigma) . \tag{4.3}
+H(p, q_G) = h(p) + \mathcal J(p) = h_G(\sigma) . \tag{4.3}
 $$
 
 That is the "extra for the wrong shape" of the talk version: the 1 m
@@ -878,11 +929,14 @@ $$
 H\big(p_{TV},\,p_Tp_V\big) = H(T,V) + I(T;V), \tag{4.4}
 $$
 
-and for a Gaussian pair the penalty is $$-\tfrac12\log_2(1-\rho^2)$$ with
-$$\rho = C_{TV}/(\sigma_T\sigma_V)$$. Breaking the links therefore removes
-exactly two things that both vanish with the covariance: the
-$$I(T;V)$$ bits of the joint distribution, and the $$-F_{TV}C_{TV}$$ term
-of the Jensen gap, Eq. (2.5).
+The ladder below shuffles the pairing *inside each pixel*, which replaces
+$$p(T,V\mid P)$$ by $$p(T\mid P)\,p(V\mid P)$$; what it destroys is the
+within-pixel information $$I(T;V\mid P)$$, which for a Gaussian pair is
+$$-\tfrac12\log_2(1-\rho_w^2)$$ with $$\rho_w = C_{TV,P}/(\sigma_{T,P}\sigma_{V,P})$$.
+For a Gaussian pair, breaking the links therefore removes two things that
+both vanish with the within-pixel covariance: the $$I(T;V\mid P)$$ bits and
+the $$-F_{TV}C_{TV,P}$$ term of the Jensen gap, Eq. (2.5). (For
+non-Gaussian pairs the information can be non-zero at zero covariance.)
 
 This gives a reading of the "ladder" in the talk version (MOD16 on a 1 m
 UAV field from the Dangermond Preserve, 30 m blocks, error in % of the
@@ -892,7 +946,7 @@ something simpler and runs the model on it:
 | Rung | What is kept inside the pixel | Error | What Eq. (2.5) says is missing |
 |---|---|---|---|
 | average only (Mode A) | the mean | −10.5 % | all three second-order terms |
-| bell curve | mean and spread | +0.6 ± 0.5 % | third-order shape terms (and any second-order term the rung does not match) |
+| bell curve | mean and spread | +0.6 ± 0.5 % | third-order shape terms, and the covariance term if the rung did not match it (not recorded) |
 | links broken | every marginal value, pairing shuffled | −1.45 ± 0.02 % | the covariance term $$-F_{TV}C_{TV,P}$$ |
 | real | the 1 m field | 0 | nothing |
 
@@ -904,10 +958,12 @@ $$
 $$
 
 exact for a quadratic $$F$$. The ladder is the second-order expansion in
-action: most of the −10.5 % is recovered by the second moments alone, and
-what pairing (the copula) adds is about one and a half percent. Eq. (4.5)
+action: most of the −10.5 % is recovered once the spread inside the pixel
+is represented, and what the pairing (the copula, i.e. the dependence
+structure between LST and NDVI once their individual distributions are
+fixed) adds is about one and a half percent. Eq. (4.5)
 also ties the ladder to the control of Section 3.7. For a model with
-$$F_{TT} \approx 0$$, Eq. (3.15) and Eq. (4.5) predict the same number,
+$$F_{TT} \approx 0$$, Eq. (3.15) and Eq. (4.5) predict, to second order with the Hessian at each pixel mean, the same number,
 $$-F_{TV}\langle C_{TV,P}\rangle$$: on the UAV field the control (1 m
 NDVI, 30 m LST) gave −1.4 % and the links-broken rung −1.45 %. Variances
 first, pairing second, temperature curvature last: the signature of a model
@@ -947,18 +1003,26 @@ over $$p_B(x)$$:
 $$
 \begin{gathered}
 \text{transfer divergence} = \tfrac12\left[\ln\frac{s_A^2}{s_B^2} - 1 + \frac{\mathrm{MSE}_{A\to B}}{s_A^2}\right],\\[4pt]
-\mathrm{MSE}_{A\to B} = s_B^2 + \mathbb E_B\big[(\Delta a + \Delta b\,X)^2\big],
+\mathrm{MSE}_{A\to B} = s_B^2 + \mathbb E_B\big[(\delta a + \delta b\,X)^2\big],
 \end{gathered} \tag{5.3}
 $$
+
+in nats (divide by $$\ln 2$$ for bits), with $$\delta a = a_B - a_A$$ and
+$$\delta b = b_B - b_A$$,
 
 where $$\mathrm{MSE}_{A\to B}$$ is the mean squared error of the relation
 fitted on $$A$$ when it is used on $$B$$. The transfer divergence is a linear
 function of that error, the quantity whose growth is the transfer loss. The
-input shift enters only through $$\mathbb E_B[(\Delta a + \Delta bX)^2]$$:
+input shift enters only through $$\mathbb E_B[(\delta a + \delta bX)^2]$$:
 moving the inputs costs nothing if the relation is the same
-($$\Delta a = \Delta b = 0$$). That is consistent with the rank
+($$\delta a = \delta b = 0$$). That is consistent with the rank
 correlations in the study, 0.68 between transfer loss and transfer
-divergence against 0.52 for the input shift.
+divergence against 0.52 for the input shift, though with $$n = 18$$ scene
+pairs the difference between the two is not statistically significant.
+The direction of the divergence ($$B$$ relative to $$A$$) and the
+$$p_B(x)$$ weighting are the natural reading of "how badly does $$A$$'s
+relation code $$B$$"; the study's documentation names the measure but does
+not write it out.
 
 ---
 
@@ -970,7 +1034,7 @@ divergence against 0.52 for the input shift.
 | sub-pixel vegetation spread | $$-\tfrac12F_{VV}\,f_V\sigma_V^2$$ | (not in the LST budget) | $$f_V$$, saturating vegetation transforms | running the model on 1 m vegetation |
 | temperature–greenness pairing | $$-F_{TV}\,f_{TV}C_{TV}$$ | restorable, via $$\rho_w$$ (Eq. 3.8); $$I(T;V)$$ (Eq. 4.4) | within-pixel correlation | a covariate-aware sharpening (Eq. 3.14 vs 3.15) |
 | clips and thresholds | outside the Taylor series; exact Gaussian forms, Eq. (2.7) | – | pixel means near a limit | nothing local: a property of the model |
-| shape (bimodality, skew) | $$\langle R_3\rangle$$, third and higher moments | negentropy $$J(p)$$, Eq. (4.2) | mixed land cover | a distribution-aware method |
+| shape (bimodality, skew) | $$\langle R_3\rangle$$, third and higher moments | negentropy $$\mathcal J(p)$$, Eq. (4.2) | mixed land cover | a distribution-aware method |
 | wrong mean or spread of an assumed distribution | – | mean and spread terms of Eq. (4.2) | a mis-specified sub-pixel model | moment matching |
 | moving a fitted relation | – | transfer divergence, Eq. (5.1), (5.3) | change of the $$Y\mid X$$ relation | refitting per scene |
 | finite sample | – | plug-in bias, Eq. (3.16)–(3.18) | many bins, few cells | permutation floor, KSG |
@@ -993,7 +1057,8 @@ before publishing (script: 2 × 10⁶ to 2.6 × 10⁶ draws per check):
 | Eq. (3.6), $$f = 0.3$$ | 0.8685 bits | 0.8683 (plug-in, 0.25 °C bins) |
 | Eq. (3.8), $$f = 0.3,\ f_V = 0.4,\ \rho_w = -0.7,\ \rho_b = -0.8$$ | 0.2763 bits | 0.2740 (sample partial correlation) |
 | Eq. (3.13), same field | 3.2727 K² | 3.2778 K² |
-| Eq. (2.5) for a quadratic $$F$$, 64-cell blocks | 10.00 | 9.85 (= 10.00 × 63/64, the block divisor) |
+| $$I(T;V\mid T_c,V_c)$$, same field (Section 3.5) | 0.4857 bits | 0.4864 |
+| Eq. (2.5) for a quadratic $$F$$, 64-cell blocks | 10.00 (9.84 with the block divisor, 10.00 × 63/64) | 9.85 |
 | Eq. (3.15), control, quadratic $$F$$, same field | 8.0569 | 8.0569 (with divisor-$$n$$ block moments) |
 | Eq. (4.5), links broken, quadratic $$F$$ | 4.2804 | 4.2845 |
 | Eq. (2.7), $$\mu = 0.1,\ s = 0.3$$ | 0.17627 | 0.17645 |
@@ -1006,17 +1071,30 @@ The block-divisor line is worth a note: Eq. (2.5) is exact per pixel when
 the within-pixel moments use the divisor $$n$$ (the pixel's own population),
 not $$n-1$$.
 
+**Independent audit.** A separate reviewer re-derived the equations, re-ran
+its own simulations and checked every quoted number against the two
+studies' documentation. It confirmed the physics and the closed forms, and
+its corrections are folded in above: the data-processing ceiling binds only
+cell-by-cell sharpeners (Section 3.6); the links-broken rung destroys
+within-pixel, not scene-level, information (Section 4.4); plug-in mutual
+information can be biased low when one variable nearly determines the other
+(Section 3.8); the NDVI permutation floor is conservative; Eqs. (3.15) and
+(4.5) are second-order for a general model; and a handful of constants,
+units and symbol clashes.
+
 ---
 
 ## 8. References
 
 * Allen, R. G., Pereira, L. S., Raes, D., Smith, M. (1998). *Crop evapotranspiration: guidelines for computing crop water requirements.* FAO Irrigation and Drainage Paper 56.
+* Bastiaanssen, W. G. M., Menenti, M., Feddes, R. A., Holtslag, A. A. M. (1998). A remote sensing surface energy balance algorithm for land (SEBAL). 1. Formulation. *Journal of Hydrology* 212–213, 198–212.
 * Cover, T. M., Thomas, J. A. (2006). *Elements of Information Theory*, 2nd ed. Wiley. (Chain rules §2.5, KL and Gibbs §2.6, data processing §2.8, Gaussian entropy §8.4.)
 * Fisher, J. B., Tu, K. P., Baldocchi, D. D. (2008). Global estimates of the land–atmosphere water flux based on monthly AVHRR and ISLSCP-II data. *Remote Sensing of Environment* 112, 901–919.
 * Jensen, J. L. W. V. (1906). Sur les fonctions convexes et les inégalités entre les valeurs moyennes. *Acta Mathematica* 30, 175–193.
 * Kraskov, A., Stögbauer, H., Grassberger, P. (2004). Estimating mutual information. *Physical Review E* 69, 066138.
 * Krichevsky, R. E., Trofimov, V. K. (1981). The performance of universal encoding. *IEEE Transactions on Information Theory* 27, 199–207.
 * Kullback, S., Leibler, R. A. (1951). On information and sufficiency. *Annals of Mathematical Statistics* 22, 79–86.
+* Kustas, W. P., Norman, J. M. (1999). Evaluation of soil and vegetation heat flux predictions using a simple two-source model with radiometric temperatures for partial canopy cover. *Agricultural and Forest Meteorology* 94, 13–29.
 * MacKay, D. J. C. (2003). *Information Theory, Inference, and Learning Algorithms.* Cambridge University Press.
 * Miller, G. A. (1955). Note on the bias of information estimates. In H. Quastler (ed.), *Information Theory in Psychology*, Free Press, 95–100.
 * Monteith, J. L. (1965). Evaporation and environment. *Symposia of the Society for Experimental Biology* 19, 205–234.
@@ -1024,9 +1102,11 @@ not $$n-1$$.
 * Norman, J. M., Kustas, W. P., Humes, K. S. (1995). Source approach for estimating soil and vegetation energy fluxes in observations of directional radiometric surface temperature. *Agricultural and Forest Meteorology* 77, 263–293.
 * Panzeri, S., Treves, A. (1996). Analytical estimates of limited sampling biases in different information measures. *Network: Computation in Neural Systems* 7, 87–107.
 * Prata, A. J. (1996). A new long-wave formula for estimating downward clear-sky radiation at the surface. *Quarterly Journal of the Royal Meteorological Society* 122, 1127–1151.
+* Penman, H. L. (1948). Natural evaporation from open water, bare soil and grass. *Proceedings of the Royal Society of London A* 193, 120–145.
 * Priestley, C. H. B., Taylor, R. J. (1972). On the assessment of surface heat flux and evaporation using large-scale parameters. *Monthly Weather Review* 100, 81–92.
 * Raupach, M. R., Finnigan, J. J. (1995). Scale issues in boundary-layer meteorology: surface energy balances in heterogeneous terrain. *Hydrological Processes* 9, 589–612.
 * Senay, G. B. (2018). Satellite psychrometric formulation of the Operational Simplified Surface Energy Balance (SSEBop) model for quantifying and mapping evapotranspiration. *Applied Engineering in Agriculture* 34, 555–566.
+* Senay, G. B., Parrish, G. E. L., Schauer, M., et al. (2023). Improving the operational simplified surface energy balance evapotranspiration model using the forcing and normalizing operation. *Remote Sensing* 15, 260.
 * Shannon, C. E. (1948). A mathematical theory of communication. *Bell System Technical Journal* 27, 379–423 and 623–656.
 * Verma, M., Fisher, J. B., Mallick, K., et al. (2016). Global surface net-radiation at 5 km from MODIS Terra. *Remote Sensing* 8, 739.
 
