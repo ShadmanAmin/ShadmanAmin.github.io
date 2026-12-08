@@ -43,6 +43,14 @@ Gathering the weather data those models need as input turned into a project
 of its own; see
 [the weather data pipeline]({{ '/projects/slurm-metforcing-pipeline/' | relative_url }}).
 
+## The maths behind it
+
+Why does blurring the ground temperature bias ET at all, and how much of
+the lost detail could a finer greenness map ever put back? I worked the
+answer out from the energy balance up, in terms of sub-pixel variance,
+covariance and information (bits), on a separate page:
+[Information Theoretic Breakdown of Error Sources]({{ '/research/information-theoretic-error-sources/' | relative_url }}).
+
 ## Where it has been presented
 
 - Caylor, K., **Amin, S.**, Morgan, B., Trugman, A. (2025). *Capturing

@@ -33,5 +33,14 @@
   <script type="text/javascript" src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
   <script type="text/javascript" src="{{ '/assets/js/jquery.fitvids.js' | relative_url }}"></script>
   <script type="text/javascript" src="{{ '/assets/js/index.js' | relative_url }}"></script>
+  {%- if page.math %}
+  {%- comment -%}
+    KaTeX (MIT, vendored in assets/vendor/katex) renders the \( \) and \[ \]
+    spans kramdown writes for $$ math. Only pages with `math: true` load it.
+  {%- endcomment %}
+  <script defer src="{{ '/assets/vendor/katex/katex.min.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/vendor/katex/contrib/auto-render.min.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/math.js' | relative_url }}"></script>
+  {%- endif %}
 </body>
 </html>
