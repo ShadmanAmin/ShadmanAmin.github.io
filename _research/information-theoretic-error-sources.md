@@ -3,7 +3,7 @@ title: Information Theoretic Breakdown of Error Sources
 subtitle: "Why a coarse ET map is wrong, term by term: what the energy balance does to sub-pixel variance and covariance, and how much of the lost detail entropy, mutual information and cross-entropy say we could ever get back."
 description: "A full derivation, from the surface energy balance to mutual information and cross-entropy, of how sub-pixel land surface temperature and NDVI variance and covariance turn into evapotranspiration aggregation error."
 year: 2026
-status: Working notes, independently audited
+status: Working notes
 math: true
 cover: /assets/img/covers/landscapeview3.jpg
 thumb: /assets/img/cards/landscapeview3.jpg
@@ -12,11 +12,11 @@ role: Author (derivations for the ET heterogeneity and synthetic raster informat
 stack: [Information theory, Surface energy balance, Python, Monte Carlo]
 ---
 
-Run an ET model on a 1 km pixel and you are asking it about a surface that
+When we run an ET model on a 1 km pixel and ask it about a surface that
 doesn't exist: one temperature, one greenness, one canopy, where the ground
 actually has shaded crowns at 25 °C and bare soil at 55 °C. The answer comes
-out wrong, and it is wrong in a way we can take apart. This page does that
-in two languages. The first is the physics, where the error is a **Jensen
+out wrong, and it is wrong in a way we can analyze it. Here I do it in two
+ways. The first is the physics, where the error is a **Jensen
 gap**: a curved model fed the mean of its inputs doesn't return the mean of
 its outputs, and the size of the gap is set by the sub-pixel **variances and
 covariance** of land surface temperature (LST) and vegetation. The second is
@@ -27,12 +27,13 @@ assumption costs.
 
 {% raw %}
 
-Everything is derived from first equations so that an ET modeller who has
+I derive everything from first principles to maintain the
+cross-field communication, something I have always struggled with.
+I aim for rather redundant explanations so that an ET modeller who has
 never opened an information theory book can follow each step, and an
-information theorist who has never computed a resistance can follow the
+information theorist who has never computed an aerodynamic resistance can follow the
 physics. Equations are numbered; the closed forms in Sections 2 to 5 were
-checked by Monte Carlo (Section 7) and the whole page went through an
-independent audit.
+checked by Monte Carlo (Section 7).
 
 **Contents**
 
@@ -62,7 +63,7 @@ independent audit.
 | $$I(\cdot\,;\cdot),\ D(\cdot\Vert\cdot)$$ | mutual information, Kullback–Leibler divergence | bits |
 | $$Q = R_n - G$$ | available energy | W m⁻² |
 
-A few letters are unavoidably used twice, as in their own fields: $$H$$ is
+Apologies for using a few letters unavoidably twice, as in their own fields: $$H$$ is
 sensible heat in Section 1 and entropy from Section 3 on; $$\sigma$$ alone
 is the Stefan–Boltzmann constant, $$\sigma$$ with a subscript a standard
 deviation; $$\alpha$$ is albedo, $$\alpha_{PT}$$ the Priestley–Taylor
@@ -79,9 +80,9 @@ so 1 mm d⁻¹ is about 28.4 W m⁻² as a 24-hour mean.
 ## 1. From the first law to five ET models
 
 The point of this section is not to re-teach micrometeorology but to show,
-for each model, *where the curvature lives*. Curvature in $$T$$ or $$V$$ is
+for each model, *where the non-linearity lives*. Non-linearity in $$T$$ or $$V$$ is
 what turns sub-pixel variance into aggregation error (Section 2), so it is
-worth knowing exactly which term carries it.
+worth knowing exactly which terms affect it.
 
 ### 1.1 The surface energy balance
 
@@ -132,7 +133,7 @@ $$
 \xi = 0.465\,\frac{e_a}{T_a},\qquad \varepsilon_a = 1-(1+\xi)\exp\!\left(-\sqrt{1.2+3\xi}\right).
 $$
 
-**Where the curvature lives.** $$T_s$$ enters only through $$T_s^4$$, and
+**Where the non-linearity lives.** $$T_s$$ enters only through $$T_s^4$$, and
 NDVI enters through the emissivity. Differentiating Eq. (1.2) inside its
 positive branch:
 
@@ -143,7 +144,7 @@ $$
 $$
 
 At $$T_s = 310$$ K and $$\varepsilon_s = 0.97$$ these are −6.55 W m⁻² K⁻¹,
-−0.0634 W m⁻² K⁻² and −0.270 W m⁻² K⁻¹ per unit NDVI. Keep the second
+−0.0634 W m⁻² K⁻² and −0.270 W m⁻² K⁻¹ per unit NDVI. We need to keep the second
 number in mind: it is small, and Section 2 shows why that makes radiation a
 minor source of aggregation error.
 
@@ -175,7 +176,7 @@ about 1200 J m⁻³ K⁻¹ near sea level.
 
 ### 1.4 Water vapour: the psychrometric constant and Clausius–Clapeyron
 
-Treat dry air and vapour as ideal gases. The specific humidity is
+Treating dry air and vapour as ideal gases, The specific humidity is
 $$q \approx \epsilon\,e/P$$ with $$\epsilon = M_w/M_d = 0.622$$. The vapour
 analogue of Eq. (1.4) is $$E = \rho\,(q_s - q_a)/r$$; multiplying by
 $$\lambda$$ and substituting $$q$$:
@@ -234,7 +235,7 @@ $$
 In the code NDVI is first clipped to 0.01–0.95, $$\mathrm{NDVI}-0.05$$
 (fIPAR) to 0–1 and LAI to 0–10, which keeps Eq. (1.8) finite.
 
-**Where the curvature lives.** LE is concave and saturating in the canopy
+**Where the non-linearity lives.** LE is concave and saturating in the canopy
 conductance $$g_s = 1/r_s$$; LAI is convex in NDVI
 ($$d^2\mathrm{LAI}/d\,\mathrm{NDVI}^2 = 2/(1.05-\mathrm{NDVI})^2 > 0$$); FVC is
 piecewise linear with kinks at NDVI 0.04 and 0.52; and $$T_s$$ enters only
@@ -260,7 +261,7 @@ remaining shape comes from NDVI through SAVI, fAPAR and fIPAR (clipped
 linear functions), the ratio $$f_g = \mathrm{fAPAR}/\mathrm{fIPAR}$$, the
 exponential soil share of $$R_n$$ (through LAI), and from $$R_n$$ itself. Since $$\Delta/(\Delta+\gamma)$$ depends
 only on $$T_a$$, which is uniform, PT-JPL is linear in $$R_n - G$$ and
-inherits $$T_s$$ curvature only through Eq. (1.3).
+inherits $$T_s$$ non-linearity only through Eq. (1.3).
 
 ### 1.7 Contextual models: SSEBop and SEBAL
 
@@ -311,7 +312,7 @@ $$
 starts the canopy at the Priestley–Taylor rate of Eq. (1.9) on the canopy
 share of $$R_n$$, gets $$T_{canopy}$$ from the canopy $$H$$, solves
 Eq. (1.11) for $$T_{soil}$$, and closes the soil balance; if soil LE comes
-out negative, $$\alpha_{PT}$$ is stepped down. **Where the curvature lives:**
+out negative, $$\alpha_{PT}$$ is stepped down. **Where the non-linearity lives:**
 the exponential in LAI, the quartic mixing, the resistances, the
 $$\alpha_{PT}$$ loop, and a hard switch to a bare-soil branch at
 $$f_\theta \le 0.1$$, which makes ET jump by about 1.15 mm d⁻¹ in the
@@ -334,7 +335,7 @@ meteorology $$\mathbf m$$ as fixed parameters. From here on I drop
 $$\mathbf m$$. The whole problem of aggregation error is what
 Eq. (1.12) does to a *distribution* of $$(T,V)$$ inside a pixel.
 
-| Model | Linear in $$T_s$$? | Main curvature | Hard thresholds |
+| Model | Linear in $$T_s$$? | Main non-linearity | Hard thresholds |
 |---|---|---|---|
 | PT-JPL | through $$R_n$$ only ($$T_s^4$$, weak) | clipped fAPAR, fIPAR, SAVI; the ratio $$f_g$$; exponential soil share of $$R_n$$ | clips at 0 and 1 |
 | MOD16 | through $$R_n$$ only | conductance saturation, convex LAI(NDVI), FVC kinks | FVC clip, $$R_n \ge 0$$ |
@@ -461,7 +462,7 @@ and a within-pixel correlation of −0.7 ($$C_{TV,P} = -0.315$$ K), the first
 term is +0.29 W m⁻² and the second −0.09 W m⁻²: about +0.2 W m⁻² in total,
 well under 0.1 % of a midday $$R_n$$ of 500 W m⁻². (For a Gaussian the
 $$T^4$$ term is exact with an extra $$3\varepsilon_s\sigma\sigma_{T,P}^4$$,
-which is negligible.) **The surface temperature curvature of the radiation
+which is negligible.) **The surface temperature non-linearity of the radiation
 budget is too weak to explain a percent-level bias.**
 
 **Vegetation, MOD16 and PT-JPL.** For the LAI rule of Eq. (1.8),
@@ -801,7 +802,7 @@ modellers:
   from its clips), $$F_{TT} \approx 0$$ and what the 1 m vegetation leaves
   behind is the covariance term, which only a covariate-aware sharpening
   removes.
-* For a model with real temperature curvature (TSEB-PT, contextual models
+* For a model with real temperature non-linearity (TSEB-PT, contextual models
   near their clips), the temperature term matters too, and the restorable
   bits reduce it, but only down to the ceiling (or the larger
 $$\beta \to 1$$ bound, for methods that use $$V_c$$).
@@ -966,8 +967,8 @@ also ties the ladder to the control of Section 3.7. For a model with
 $$F_{TT} \approx 0$$, Eq. (3.15) and Eq. (4.5) predict, to second order with the Hessian at each pixel mean, the same number,
 $$-F_{TV}\langle C_{TV,P}\rangle$$: on the UAV field the control (1 m
 NDVI, 30 m LST) gave −1.4 % and the links-broken rung −1.45 %. Variances
-first, pairing second, temperature curvature last: the signature of a model
-whose curvature lives in vegetation (Section 2.4).
+first, pairing second, temperature non-linearity last: the signature of a model
+whose non-linearity lives in vegetation (Section 2.4).
 
 ---
 
@@ -1039,9 +1040,9 @@ not write it out.
 | moving a fitted relation | – | transfer divergence, Eq. (5.1), (5.3) | change of the $$Y\mid X$$ relation | refitting per scene |
 | finite sample | – | plug-in bias, Eq. (3.16)–(3.18) | many bins, few cells | permutation floor, KSG |
 
-The two languages agree on the main point: **an ET model only feels the
+The two approaches agree on the main point: **an ET model only feels the
 part of the sub-pixel variability that is both inside the pixel and
-multiplied by curvature**. The information budget measures the first factor
+multiplied by non-linearity**. The information budget measures the first factor
 in bits; the model's Hessian supplies the second; and Eq. (3.14) is the
 exchange rate between them.
 
@@ -1067,20 +1068,9 @@ before publishing (script: 2 × 10⁶ to 2.6 × 10⁶ draws per check):
 | Eq. (5.3), Gaussian regressions | 2.1121 bits | 2.1130 |
 | Eq. (3.16), 50 equiprobable bins, $$N = 400$$ | −0.0884 bits | −0.0905 |
 
-The block-divisor line is worth a note: Eq. (2.5) is exact per pixel when
+For the block-divisor line, it is worth noting Eq. (2.5) is exact per pixel when
 the within-pixel moments use the divisor $$n$$ (the pixel's own population),
 not $$n-1$$.
-
-**Independent audit.** A separate reviewer re-derived the equations, re-ran
-its own simulations and checked every quoted number against the two
-studies' documentation. It confirmed the physics and the closed forms, and
-its corrections are folded in above: the data-processing ceiling binds only
-cell-by-cell sharpeners (Section 3.6); the links-broken rung destroys
-within-pixel, not scene-level, information (Section 4.4); plug-in mutual
-information can be biased low when one variable nearly determines the other
-(Section 3.8); the NDVI permutation floor is conservative; Eqs. (3.15) and
-(4.5) are second-order for a general model; and a handful of constants,
-units and symbol clashes.
 
 ---
 
